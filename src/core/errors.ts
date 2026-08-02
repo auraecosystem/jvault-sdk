@@ -222,15 +222,9 @@ export type DepositRejectionReason =
   /** exc::MORE_THAN_MAX_DEPOSIT = 42 — main.fc:74, against the CREDITED amount. */
   | 'above-max-deposit'
   /**
-   * exc::INCORRECT_JETTON = 43 — wrong jetton for this pool.
-   *
-   * **NEVER RAISED.** On the deposit path the guard is main.fc:50, which
-   * compares the transfer's sender against the pool's own
-   * `lock_wallet_address` — and every SDK-built stake derives the
-   * staker's jetton wallet from that same slot, so it cannot be wrong by
-   * construction. (The chain throws 43 elsewhere — main.fc:107, an
-   * unregistered reward token on `addRewards` — but `addRewards`
-   * pre-checks that and raises a `ValidationError`.)
+   * exc::INCORRECT_JETTON = 43 — main.fc:50. **NEVER RAISED:** every
+   * SDK-built stake derives the staker's wallet from the same
+   * `lock_wallet_address` the guard compares against.
    */
   | 'wrong-jetton'
   /** exc::TVL_LIMIT_EXCEEDED = 44 — main.fc:76-77, the period's TVL cap is full. */
@@ -238,18 +232,13 @@ export type DepositRejectionReason =
   /** exc::INCORRECT_LOCK_PERIOD = 47 — main.fc:63-64, not a key of `lock_periods`. */
   | 'invalid-lock-period'
   /**
-   * exc::STAKING_NOT_STARTED = 48.
-   *
-   * **NEVER RAISED — and no contract throws it either.** The constant is
-   * declared at imports/constants.fc:13 and referenced by zero live FunC
-   * anywhere in the frozen tree.
+   * exc::STAKING_NOT_STARTED = 48. **NEVER RAISED** — declared at
+   * imports/constants.fc:13, referenced by zero live FunC.
    */
   | 'not-started'
   /**
-   * exc::PREMINT_CLOSED = 52.
-   *
-   * **NEVER RAISED**, for the same reason as `not-started`: declared at
-   * imports/constants.fc:15, referenced nowhere.
+   * exc::PREMINT_CLOSED = 52. **NEVER RAISED** — declared at
+   * imports/constants.fc:15, referenced by zero live FunC.
    */
   | 'premint-closed'
   /** exc::INCORRECT_SENDER = 50 — main.fc:51-54, the whitelist check. */

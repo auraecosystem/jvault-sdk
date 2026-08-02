@@ -89,20 +89,9 @@ export interface ActionOptions {
    * state its message is built from (a StakeWallet's `unstake_fee`, a
    * pool's lock periods), because the message would be wrong without it.
    *
-   * **Three things it deliberately does NOT suppress**, because each one
-   * decides what goes IN the message rather than whether the message
-   * would succeed:
-   *
-   *  - the `ValidationError` when no StakeWallet is deployed at all
-   *    (`unstakeInstantly`, `cancelUnstakeRequests`, `claimRewards`) —
-   *    all three read fields off that wallet to build the body, and
-   *    `unstakeInstantly` prices its `unstake_fee` from it;
-   *  - `cancelUnstakeRequests`' rejection of a `requestTimes` entry the
-   *    wallet does not hold — the chain skips an unmatched key silently
-   *    (stake_wallet/main.fc:272-279), so the message would spend gas
-   *    and cancel less than the caller was shown;
-   *  - argument validation (`assertPositive(amount)` and friends), which
-   *    is about the SDK's own contract, not the chain's.
+   * Still throws for anything that decides what goes IN the message:
+   * argument validation, a StakeWallet that is not deployed, and a
+   * `requestTimes` entry the wallet does not hold.
    */
   skipPreconditions?: boolean;
   /** Seconds the built transaction stays signable. Default 300. */

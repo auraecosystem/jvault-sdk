@@ -492,17 +492,11 @@ export interface PoolSummary {
  * slot, so it is stated even for the rare row whose original
  * {@link RewardStreamInfo.startTime} is unknown.
  *
- * The two boundaries are NOT symmetric, and only one of them is the
- * contract's. `end == now` is over, exactly as the sweep decides
- * (`end_time <= time_now`, functions.fc:66). `cursor == now` is reported
- * `active`, which is one second AHEAD of the contract: the accrual
- * branch is a strict `start_time < time_now` (functions.fc:64), so a
- * deposit at that instant is labelled active while contributing
- * literally zero. Nothing is mis-stated by it — the amount either way is
- * 0 — but it is why `activeDistributionSpeed` in `math/apr.ts` uses the
- * contract's strict `<` and can report `0n` for a deposit this field
- * calls `active`. Prefer the maths when the number matters and this
- * label when the wording does.
+ * `end == now` is over, as the sweep decides (functions.fc:66).
+ * `cursor == now` reads `active` a second before the contract accrues
+ * anything (it uses a strict `<`, functions.fc:64), which is why
+ * `activeDistributionSpeed` can report `0n` for a deposit labelled
+ * `active`. Use the maths for amounts, this for wording.
  *
  * No `finished` member: a stream that is over is dropped by the API
  * rather than labelled, so this type describes only what a directory row

@@ -39,23 +39,15 @@ import { buildJettonTransferBody } from './jetton.js';
  *
  * That port is GATED, not merely asserted: a byte-for-byte comparison
  * against the web app's builder runs on JVault's side, in the repository
- * that owns it. It covers the canonical-image default and an explicit
- * canonical `imageUrl`, both deposit sentinels, a whitelist, a
- * 6-decimal jetton, a single-period pool with a fractional TVL cap, a
- * non-zero `query_id`, and `set_lock_wallet`. See `deploy.test.ts` for
- * what is checked from here.
+ * that owns it, over eight named cases. See `deploy.test.ts` for what is
+ * checked from here.
  *
- * ── WHERE THE TWO DELIBERATELY DIVERGE ───────────────────────────────
- * In exactly one place, and it is pinned by its own case in that gate.
- * The web app takes each commission as a FLOAT FRACTION and truncates
- * `fraction * 10000` to get basis points. `0.0029` — 0.29% — is
- * `28.999999999999996` in IEEE 754, so it lands on 28 bp instead of 29.
- * This module takes the integer bps and writes it, so it writes 29.
- * The SDK is the correct one; do not "restore parity" by reintroducing
- * the float.
- *
- * Every OTHER input shape is byte-identical, and any new diff is a
- * chain-visible change.
+ * The two DELIBERATELY disagree on exactly one input, pinned by its own
+ * case in that gate: the web app takes each commission as a float
+ * fraction and truncates `fraction * 10000`, so `0.0029` (0.29%) is
+ * `28.999999999999996` and lands on 28 bp where this module writes the
+ * integer 29. The SDK is the correct one. Any OTHER diff is
+ * chain-visible.
  *
  * ── THE PAYLOAD IS READ BY A FROZEN CONTRACT ─────────────────────────
  * pool_factory/functions.fc:13-78 parses the inner payload field by
@@ -205,13 +197,10 @@ export interface DeployPoolBodyArgs {
   /**
    * JVault's cut of reward deposits, in BASIS POINTS (`200` = 2%).
    *
-   * The factory's guard is `>= min_rewards_commission`
-   * (pool_factory/functions.fc:49, exit 45) — that is
-   * `FactoryStorage.minRewardsCommissionBps`, read it from
-   * {@link import('../chain/factory.js').readFactoryStorage}.
-   * `baseRewardsCommissionBps` is the SDK's own suggested default, never
-   * below the floor, and is what `deployPool` passes when this is
-   * omitted; it is safe but it is not the guard.
+   * The factory's guard is `>= FactoryStorage.minRewardsCommissionBps`
+   * (pool_factory/functions.fc:49, exit 45). `baseRewardsCommissionBps`
+   * is the SDK's suggested default — never below the floor, but not the
+   * guard.
    */
   rewardsCommissionBps: number;
   /**

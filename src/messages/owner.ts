@@ -12,18 +12,15 @@ import { buildJettonTransferBody } from './jetton.js';
  * the creator.
  *
  * `ADD_REWARD_JETTONS` (staking_pool/main.fc:147) and `CLAIM_COMMISSIONS`
- * (:177) both open with
- * `throw_unless(exc::INCORRECT_SENDER, equal_slices(sender_address, storage::creator_address))`,
- * so for those two a UI that hides them is a convenience and the contract
- * is the guard.
+ * (:177) each open with an `exc::INCORRECT_SENDER` check against
+ * `creator_address`, so for those two the contract is the guard.
  *
  * **`ADD_REWARDS` is NOT gated.** The creator check is commented out in
- * the frozen source (main.fc:105), and the branch's only sender test is
- * `throw_unless(exc::INCORRECT_JETTON, …)` against the pool's registered
- * reward-jetton wallets (:106-107). Anyone holding a registered reward
- * jetton can open a stream on any pool; the pool skims its commission
- * either way (:111-112). Do not rely on the chain to keep a
- * non-creator out of `buildAddRewardsBody` — it will not.
+ * the frozen source (main.fc:105); the branch's only sender test is
+ * `exc::INCORRECT_JETTON` against the pool's registered reward-jetton
+ * wallets (:106-107). Anyone holding one can open a stream on any pool.
+ * Do not rely on the chain to keep a non-creator out of
+ * `buildAddRewardsBody`.
  */
 
 /** Timestamps are `store_uint(..., 32)`. */
