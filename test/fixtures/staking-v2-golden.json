@@ -1,0 +1,221 @@
+{
+  "generatedFrom": "the JVault web app's staking + referral transaction builders",
+  "bocOptions": {
+    "idx": false,
+    "crc32": false
+  },
+  "vectors": [
+    {
+      "key": "stake.ref",
+      "kind": "stakeBody",
+      "args": {
+        "jettonAmount": "100000000000",
+        "poolAddress": "EQCqXC2ctGm-y4dDEseavJ2mwuZMksEI_jGi8msA2BNM19Br",
+        "senderAddress": "EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N",
+        "lockPeriodDays": 30,
+        "referrerAddress": "EQCkimYcKHtjb2hCC8htnAx74tMbhPlf891zKP773aaQ4Vq1",
+        "forwardPayloadMode": "ref",
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAwEAjAABsg+KfqUAAAAAAAAwOVF0h26ACAFUuFs5aNN9lw6GJY81eTtNhcyZJYIR/GNF5NYBsCaZrwAg9/VUuY3KbRy/LzIxF68xmkXAlWLaOx1J+G6QDoPMaggufdsBAQER46BpiQAnjQDAAgBDgBSRTMOFD2xt7QhBeQ2zgY98WmNwnyv+e65lH997tNIcMA=="
+    },
+    {
+      "key": "stake.ref.noReferrer",
+      "kind": "stakeBody",
+      "args": {
+        "jettonAmount": "100000000000",
+        "poolAddress": "EQCqXC2ctGm-y4dDEseavJ2mwuZMksEI_jGi8msA2BNM19Br",
+        "senderAddress": "EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N",
+        "lockPeriodDays": 30,
+        "referrerAddress": null,
+        "forwardPayloadMode": "ref",
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAgEAZwABsg+KfqUAAAAAAAAwOVF0h26ACAFUuFs5aNN9lw6GJY81eTtNhcyZJYIR/GNF5NYBsCaZrwAg9/VUuY3KbRy/LzIxF68xmkXAlWLaOx1J+G6QDoPMaggufdsBAQAR46BpiQAnjQBA"
+    },
+    {
+      "key": "stake.inline",
+      "kind": "stakeBody",
+      "args": {
+        "jettonAmount": "100000000000",
+        "poolAddress": "EQCqXC2ctGm-y4dDEseavJ2mwuZMksEI_jGi8msA2BNM19Br",
+        "senderAddress": "EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N",
+        "lockPeriodDays": 30,
+        "referrerAddress": "EQCkimYcKHtjb2hCC8htnAx74tMbhPlf891zKP773aaQ4Vq1",
+        "forwardPayloadMode": "inline",
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAgEAiQABww+KfqUAAAAAAAAwOVF0h26ACAFUuFs5aNN9lw6GJY81eTtNhcyZJYIR/GNF5NYBsCaZrwAg9/VUuY3KbRy/LzIxF68xmkXAlWLaOx1J+G6QDoPMaggufdsA46BpiQAnjQDAAQBDgBSRTMOFD2xt7QhBeQ2zgY98WmNwnyv+e65lH997tNIcMA=="
+    },
+    {
+      "key": "stake.inline.noReferrer",
+      "kind": "stakeBody",
+      "args": {
+        "jettonAmount": "100000000000",
+        "poolAddress": "EQCqXC2ctGm-y4dDEseavJ2mwuZMksEI_jGi8msA2BNM19Br",
+        "senderAddress": "EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N",
+        "lockPeriodDays": 30,
+        "referrerAddress": null,
+        "forwardPayloadMode": "inline",
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAQEAZAAAww+KfqUAAAAAAAAwOVF0h26ACAFUuFs5aNN9lw6GJY81eTtNhcyZJYIR/GNF5NYBsCaZrwAg9/VUuY3KbRy/LzIxF68xmkXAlWLaOx1J+G6QDoPMaggufdsA46BpiQAnjQBA"
+    },
+    {
+      "key": "unstakeRequest",
+      "kind": "unstakeRequestBody",
+      "args": {
+        "jettonAmount": "25000000000",
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAQEAFAAAIwFo1LcAAAAAAAAwOVBdIdugCA=="
+    },
+    {
+      "key": "unstakeJettons.plain",
+      "kind": "unstakeJettonsBody",
+      "args": {
+        "jettonAmount": "25000000000",
+        "forceUnstake": false,
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAQEAFAAAI0makmIAAAAAAAAwOVBdIdugBA=="
+    },
+    {
+      "key": "unstakeJettons.forced",
+      "kind": "unstakeJettonsBody",
+      "args": {
+        "jettonAmount": "25000000000",
+        "forceUnstake": true,
+        "queryId": "18446744073709551615"
+      },
+      "boc": "te6ccgEBAQEAFAAAI0makmL//////////1BdIdugDA=="
+    },
+    {
+      "key": "cancelUnstake.one",
+      "kind": "cancelUnstakeBody",
+      "args": {
+        "requestTimes": [
+          1753000000
+        ],
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAgEAGAABGaSRDxoAAAAAAAAwOcABAAugaHyoQEA="
+    },
+    {
+      "key": "cancelUnstake.manyOutOfOrder",
+      "kind": "cancelUnstakeBody",
+      "args": {
+        "requestTimes": [
+          1753000900,
+          1700000000,
+          1753000000,
+          1752000000
+        ],
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBCAEAOAABGaSRDxoAAAAAAAAwOcABAgN5oAIDAAm3VPxAEAIDjBwEBQAHqazACAIFlZVABgcABKSAAASniA=="
+    },
+    {
+      "key": "claimRewards.one",
+      "kind": "claimRewardsBody",
+      "args": {
+        "poolJettonWallets": [
+          "EQCgSL36rB9Rrq4sEQDPXxwdHTFq1OATpAMPfi3ypK3mjUDm"
+        ],
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAgEANQABGXjZ8QkAAAAAAAAwOcABAEWhcAKBIvfqsH1GuriwRAM9fHB0dMWrU4BOkAw9+LfKkreaNQ=="
+    },
+    {
+      "key": "claimRewards.three",
+      "kind": "claimRewardsBody",
+      "args": {
+        "poolJettonWallets": [
+          "EQCgXfWDJY7vjDUnhdeZOtqflttF_NKmUHMru62zyLDJPmcL",
+          "EQCgSL36rB9Rrq4sEQDPXxwdHTFq1OATpAMPfi3ypK3mjUDm",
+          "EQAphZFHAEY5spxJ9zIrYIX9uMvRGBwLyOaW_NqL_zeMy_d8"
+        ],
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBBgEAhgABGXjZ8QkAAAAAAAAwOcABAgWBcAICAwBDv9TCyKOAIxzZTiT7mRWwQv7cZeiMDgXkc0t+bUX/m8ZloAIFgpAoBAUAP70i9+qwfUa6uLBEAz18cHR0xatTgE6QDD34t8qSt5o1AD+9N9YMlju+MNSeF15k62p+W20X80qZQcyu7rbPIsMk+Q=="
+    },
+    {
+      "key": "addRewardJettons",
+      "kind": "addRewardJettonsBody",
+      "args": {
+        "poolJettonWallets": [
+          "EQCgSL36rB9Rrq4sEQDPXxwdHTFq1OATpAMPfi3ypK3mjUDm",
+          "EQAphZFHAEY5spxJ9zIrYIX9uMvRGBwLyOaW_NqL_zeMy_d8"
+        ],
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBBAEAXwABGRBnaucAAAAAAAAwOcABAgWBcAICAwBDv9TCyKOAIxzZTiT7mRWwQv7cZeiMDgXkc0t+bUX/m8ZloABDv9AkXv1WD6jXVxYIgGevjg6OmLVqcAnSAYe/FvlSVvNGoA=="
+    },
+    {
+      "key": "addRewards",
+      "kind": "addRewardsBody",
+      "args": {
+        "jettonAmount": "5000000000000",
+        "poolAddress": "EQCqXC2ctGm-y4dDEseavJ2mwuZMksEI_jGi8msA2BNM19Br",
+        "senderAddress": "EQCD39VS5jcptHL8vMjEXrzGaRcCVYto7HUn4bpAOg8xqB2N",
+        "startTime": 1753000000,
+        "endTime": 1755592000,
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAgEAawABtA+KfqUAAAAAAAAwOWBIwnOVAAgBVLhbOWjTfZcOhiWPNXk7TYXMmSWCEfxjReTWAbAmma8AIPf1VLmNym0cvy8yMRevMZpFwJVi2jsdSfhukA6DzGoIC+vCAQEAGNsWrJVofKhAaKQ1QA=="
+    },
+    {
+      "key": "claimCommissions",
+      "kind": "claimCommissionsBody",
+      "args": {
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAQEADgAAGLyo8GcAAAAAAAAwOQ=="
+    },
+    {
+      "key": "claimRefRewards.single",
+      "kind": "claimRefRewardsBody",
+      "args": {
+        "entries": [
+          {
+            "poolId": 42,
+            "poolJettonWallets": [
+              "EQCgSL36rB9Rrq4sEQDPXxwdHTFq1OATpAMPfi3ypK3mjUDm"
+            ]
+          }
+        ],
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBAwEAQgABGXjZ8QkAAAAAAAAwOcABAROgAAAAKkFSjewMAgBFoXACgSL36rB9Rrq4sEQDPXxwdHTFq1OATpAMPfi3ypK3mjU="
+    },
+    {
+      "key": "claimRefRewards.multiPool",
+      "kind": "claimRefRewardsBody",
+      "args": {
+        "entries": [
+          {
+            "poolId": 77,
+            "poolJettonWallets": [
+              "EQBHNDC01MHD4U-3FIHktw6QISBkXgGpjQkFoOhkgVpeldQ5"
+            ]
+          },
+          {
+            "poolId": 5,
+            "poolJettonWallets": [
+              "EQCgSL36rB9Rrq4sEQDPXxwdHTFq1OATpAMPfi3ypK3mjUDm",
+              "EQAphZFHAEY5spxJ9zIrYIX9uMvRGBwLyOaW_NqL_zeMy_d8"
+            ]
+          },
+          {
+            "poolId": 42,
+            "poolJettonWallets": [
+              "EQCgXfWDJY7vjDUnhdeZOtqflttF_NKmUHMru62zyLDJPmcL"
+            ]
+          }
+        ],
+        "queryId": "12345"
+      },
+      "boc": "te6ccgEBCwEAzwABGXjZ8QkAAAAAAAAwOcABAgPMwAIJAgEgAwcBC6lQYcBqAwQCBYFwAgUGAEO/1MLIo4AjHNlOJPuZFbBC/txl6IwOBeRzS35tRf+bxmWgAEO/0CRe/VYPqNdXFgiAZ6+ODo6YtWpwCdIBh78W+VJW80agAQuqkFSjewMIAEWhcAKBd9YMlju+MNSeF15k62p+W20X80qZQcyu7rbPIsMk+QEMsagqUb2BCgBFoXABHNDC01MHD4U+3FIHktw6QISBkXgGpjQkFoOhkgVpelU="
+    }
+  ]
+}

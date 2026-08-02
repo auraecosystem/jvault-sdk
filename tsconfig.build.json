@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    // No `.d.ts.map` in the published tree. A declaration map is a pointer
+    // to a `../src/*.ts` file, and it cannot embed one (`sourcesContent`
+    // has no declaration-map equivalent), so the 76 maps this used to emit
+    // were 93 kB of links into a directory the tarball does not ship —
+    // "go to definition" landing on a file that is not there.
+    //
+    // The sources are not lost by dropping them: `dist/*.js.map` embeds
+    // every source in full, comments included, via `sourcesContent`, which
+    // is what a debugger and a stack trace actually read.
+    "declarationMap": false
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

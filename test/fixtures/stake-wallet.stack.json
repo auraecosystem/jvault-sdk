@@ -1,0 +1,125 @@
+{
+  "capturedAt": "2026-07-31T19:16:32Z",
+  "network": "mainnet",
+  "baseUrl": "https://toncenter.com/api/v3",
+  "notes": [
+    "get_storage_data on a live StakeWallet with BOTH a pending unstake request and a non-empty rewards dict.",
+    "The 15-tuple layout is staking-v2/src/contracts/stake_wallet/get_methods.fc:13-31 — note minter_address is LAST (index 14)."
+  ],
+  "calls": [
+    {
+      "label": "stake-wallet/with-requests-and-rewards",
+      "why": "ARNI-FARM 28d position: jetton_balance>0, 1 pending unstake request, rewards_dict non-empty.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQAVBsxOzbVrhg62oLBbjwMz-YuIy_k7S8dpMG67oxlpuR5x",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 2739,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AT/QL7AvTX4Xgld0wJZhjOSpP6RSFP+LGCbFnjzhW4CZDUoMVc"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4ADJcQ9MxScfPpLxpBKbrsjk/18TLkuzsKnsjj+JWNAN7BViw3I"
+            },
+            {
+              "type": "num",
+              "value": "0x24ea00"
+            },
+            {
+              "type": "num",
+              "value": "0x222d"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckECEwEAAuoAAgWBcAIBAgIBIAMEAgN6YBESAgEgBQYCASAJCgCPv3ke2TV8ye9j073iWkcNI618enWJDW9qnqP+jtkTdbaYAAAAAAAAAAAAAAAAAAAAAAEVUee8uyxal4g+Z1fwJF7ASEXPBa/wAgEgBwgAg78kPsSFNtVpi8pwkigiEOCV8Xrg54POrA42H310LGvD1AAAAAAAAAAAAAAAAAAAAAAvZoD/Ktb43j0Oci/jUM04IACDvyHoHiQhP51bpgVPjZfO1YXdcPRVi5ERduBmAXjuINRkAAAAAAAAAAAAAAAAAAAAAAIo1oPT4nQ1ZVfun9hP3zggAgEgCwwCA3rgDxACA30YDQ4Ag784rcZ65+sMyokrFmHaBQnJnIdzYk+aZcWnP4Q54ezlnAAAAAAAAAAAAAAAAAAAAAACKqL2wV/4cCq3I4p11Lf4IACNvazsvLS/Ar+HqZ3PP6Zrk32Fwa2PPaOP15OC7yUItAEAAAAAAAAAAAAAAAAAAAAAAIo1N2i+SJmsyUZphOgHGGCTQ6nPNkgAgb2TL3nmyhfwCG0MXfbQa82KqFazJVdiFkV/Ui57QFlWAAAAAAAAAAAAAAAAAAAAAARlwKcVK2zHjbdhtEMdgMEIAI2+MJTw8MEm04kAE9Jy3O4e8nM4+uP3Z21bdk8dXg6tTAAAAAAAAAAAAAAAAAAAAAAAIqlOmxEjuT+RacSfk8WjmAkKcQBjNgCJvhB5gR5sNfEerg6K46b35Zqvud4cu56lZRY/qMeadKHAAAAAAAAAAAAAAAAAAAAAAM5YWXoZpz1rly0hsbpxpVCEWtj6AIK+kZ9mPTfS7S/O5ZRxhky9GSBl8ZrU2g7OlAIgpOMPVoAAAAAAAAAAAAAAAAAAAAAAGpnK60wwHVM1Fr5LiXarsACCvoQiQCHUF1D2GG8LyHJcgaLA9Y3rS+iqk6U89vEiO7xQAAAAAAAAAAAAAAAAAAAAABqhtDWt1B918Yy7xLIaLaCwU+U+"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEADwAAGaBqNyNJcFGa0MObtgitYN7a"
+            },
+            {
+              "type": "num",
+              "value": "0x1"
+            },
+            {
+              "type": "num",
+              "value": "0x519ad0c39bb60"
+            },
+            {
+              "type": "num",
+              "value": "-0x1"
+            },
+            {
+              "type": "num",
+              "value": "0xaf0"
+            },
+            {
+              "type": "num",
+              "value": "0x11e1a300"
+            },
+            {
+              "type": "num",
+              "value": "0x0"
+            },
+            {
+              "type": "num",
+              "value": "0xffffffffffffffffffffffffffffff"
+            },
+            {
+              "type": "list",
+              "value": []
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AVO3Z/IU5jv9XQdrOg8gnN5QvOQPMu0wywvH6qL8XAwDBTtN47"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "stake-wallet/get_wallet_data",
+      "why": "TEP-74 shape on the same StakeWallet (balance, owner, minter, code).",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQAVBsxOzbVrhg62oLBbjwMz-YuIy_k7S8dpMG67oxlpuR5x",
+        "method": "get_wallet_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 2343,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x222d"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4ADJcQ9MxScfPpLxpBKbrsjk/18TLkuzsKnsjj+JWNAN7BViw3I"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AVO3Z/IU5jv9XQdrOg8gnN5QvOQPMu0wywvH6qL8XAwDBTtN47"
+            },
+            {
+              "type": "cell",
+              "value": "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"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

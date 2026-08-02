@@ -1,0 +1,170 @@
+# The gate from `CHANGELOG.md`'s release checklist, run on every push.
+#
+# Step order matters and is not alphabetical: the BUILD runs before the
+# TESTS because two suites (`test/dist-identity.test.ts` and
+# `src/react/bundle.test.ts`) assert against the built `dist/` rather
+# than a module graph. Reordering them turns those suites into no-ops —
+# they `describe.runIf(built)` and would skip silently.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Lets `release.yml` reuse this exact gate instead of restating it.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Superseded PR pushes are worth cancelling; a landed commit is not.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Tracks the pnpm this package is developed against. `package.json`
+  # carries no `packageManager` field, so the version lives here — and
+  # `pnpm-workspace.yaml` is what stops pnpm walking up out of a clone
+  # that happens to sit inside another workspace.
+  PNPM_VERSION: 10.18.3
+
+jobs:
+  check:
+    name: check (node 20)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Before `setup-node`, which needs pnpm on PATH to resolve its
+      # store path for `cache: pnpm`.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: pnpm
+
+      # `--frozen-lockfile` is the default in CI; stated so a lockfile
+      # that drifted from `package.json` fails here rather than being
+      # quietly resolved into something nobody tested.
+      - run: pnpm install --frozen-lockfile
+
+      # `pnpm check` chains all five, but as separate steps a failure
+      # names itself in the job summary instead of hiding in a pipe.
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm test
+      # publint + `attw --pack .`: the shape of the tarball, not its code.
+      - run: pnpm verify:pkg
+
+  test:
+    name: test (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20 is covered by `check`. The floor is vitest 4's own engines
+        # (`^20 || ^22 || >=24`), NOT this package's `engines` field —
+        # what Node the SDK RUNS on is a different question, answered by
+        # the `consumer` job below.
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test
+
+  consumer:
+    name: consumer smoke (node 18)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      # Built on 20 because the toolchain requires it; IMPORTED on 18
+      # below, which is the floor `package.json`'s `engines` promises.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Pack the tarball
+        run: pnpm pack --pack-destination "$RUNNER_TEMP"
+
+      # A second `setup-node` swaps the active Node for the rest of the
+      # job. No `cache:` here — nothing else installs through pnpm.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 18
+
+      - name: Install the tarball as a consumer would
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          mkdir -p consumer
+          cd consumer
+          npm init -y > /dev/null
+          # `react` is an optional peer, but the `/react` entry imports
+          # it, so the probe below needs it present.
+          npm install --no-audit --no-fund --silent "$RUNNER_TEMP"/jvault-sdk-*.tgz react@^19
+
+      # `test/dist-identity.test.ts` asserts this against `dist/`. Here
+      # it is asserted against the PUBLISHED tarball, resolved out of a
+      # real `node_modules` by the oldest supported Node — which also
+      # catches a `files` list or an `exports` map that ships something
+      # unresolvable.
+      - name: Both entry points share one SDK, on Node 18
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          set -euo pipefail
+          cat > probe.mjs <<'PROBE'
+          import assert from 'node:assert/strict';
+          import { createRequire } from 'node:module';
+
+          const require = createRequire(import.meta.url);
+
+          /**
+           * `JVaultProvider(props)` is the probe because it is the one
+           * place the react entry throws WITHOUT a renderer: the
+           * `client` guard runs before `createElement`.
+           */
+          const sharesOneTaxonomy = (core, react, format) => {
+            let thrown;
+            try {
+              react.JVaultProvider({ client: null });
+            } catch (error) {
+              thrown = error;
+            }
+            assert.ok(thrown, `${format}: the probe did not throw`);
+            assert.equal(thrown.code, 'VALIDATION', `${format}: unexpected throw ${thrown}`);
+            assert.ok(
+              thrown instanceof core.ValidationError,
+              `${format}: the two bundles carry separate copies of the error taxonomy`,
+            );
+            assert.ok(
+              core.isJVaultError(thrown),
+              `${format}: isJVaultError() rejects an error raised through the react entry`,
+            );
+          };
+
+          sharesOneTaxonomy(await import('@jvault/sdk'), await import('@jvault/sdk/react'), 'esm');
+          sharesOneTaxonomy(require('@jvault/sdk'), require('@jvault/sdk/react'), 'cjs');
+
+          console.log(`ok on ${process.version}`);
+          PROBE
+          node probe.mjs

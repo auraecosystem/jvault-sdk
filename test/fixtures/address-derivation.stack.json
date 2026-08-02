@@ -1,0 +1,137 @@
+{
+  "capturedAt": "2026-07-31T19:16:34Z",
+  "network": "mainnet",
+  "baseUrl": "https://toncenter.com/api/v3",
+  "notes": [
+    "Address-derivation get methods. Their results are IMMUTABLE, which is what makes them safe to cache forever in the provider's LRU."
+  ],
+  "calls": [
+    {
+      "label": "pool/get_stake_wallet_address",
+      "why": "(owner, lock_period SECONDS) -> the staker's StakeWallet. Must equal the captured stake-wallet address.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQCf6BfYF6a_C8ErumBLMMZyVJ_SKQp_xYwTYs8ecK3ATA7n",
+        "method": "get_stake_wallet_address",
+        "stack": [
+          {
+            "type": "slice",
+            "value": "te6ccgEBAQEAJAAAQ4ADJcQ9MxScfPpLxpBKbrsjk/18TLkuzsKnsjj+JWNAN7A="
+          },
+          {
+            "type": "num",
+            "value": "2419200"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 6040,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4ACoNmJ2batcMHW1BYLceBmfzFxGX8naXjtJg3XdGMtNzCoMgRy"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "pool/get_stake_wallet_address/unknown-period",
+      "why": "A lock period the pool does not offer -> the contract returns null_addr() (get_methods.fc:31-34), NOT an error.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQCf6BfYF6a_C8ErumBLMMZyVJ_SKQp_xYwTYs8ecK3ATA7n",
+        "method": "get_stake_wallet_address",
+        "stack": [
+          {
+            "type": "slice",
+            "value": "te6ccgEBAQEAJAAAQ4ADJcQ9MxScfPpLxpBKbrsjk/18TLkuzsKnsjj+JWNAN7A="
+          },
+          {
+            "type": "num",
+            "value": "99999999"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 2994,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAAwAAASCUQYZV"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "jetton-master/get_wallet_address",
+      "why": "TEP-74 derivation: (owner) -> owner's jetton wallet under this master.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQCgLnpHs2Cer8zoRPII_sb5W6t1LaXExPnBXJDg8-GXuHVM",
+        "method": "get_wallet_address",
+        "stack": [
+          {
+            "type": "slice",
+            "value": "te6ccgEBAQEAJAAAQ4ADJcQ9MxScfPpLxpBKbrsjk/18TLkuzsKnsjj+JWNAN7A="
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 5410,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AKug6PGiK/welPO0nvDSGLyaHot+rRFgvzpNyojzXm6jAbva3H"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "jetton-wallet/get_wallet_data",
+      "why": "jetton WALLET -> its minter. Slot 2. This is the reverse lookup the pool needs because reward_jettons is keyed by the pool's own jetton wallets.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQCqsmxllL1urwkWL0ond4SxNX7ZXd7fbScwo-txc6BRXPDg",
+        "method": "get_wallet_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 659,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x32c57f9bf790"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AN1DBq3lFmZ6FEWvQ46KsjD3pxcw83bPnOLKitRFIPkJCo/HZf"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AUBc9I9mwT1fmdCJ5BH9jfK3VupbS4mJ84K5IcHnwy9xC7Ixzv"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAIwAIQgLACDZEDQhORPuUMWEyrFohQX709CnuCbVWC1Z4szTD6PedWHM="
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

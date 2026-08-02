@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    // A second, byte-identical copy of the declaration tree, emitted into
+    // a folder that `scripts/mark-cjs-types.mjs` marks as CommonJS.
+    //
+    // The package is "type": "module", so every .d.ts under dist/ is ESM
+    // to Node's resolver. Pointing the `require` condition at those files
+    // is the "Masquerading as ESM" defect attw and publint both report —
+    // a CJS consumer gets types that only typecheck under `await
+    // import()`. Same files, CommonJS-marked folder, correct answer.
+    //
+    // Declaration maps are off for BOTH trees — see tsconfig.build.json.
+    "outDir": "dist/cjs-types"
+  }
+}

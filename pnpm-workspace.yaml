@@ -1,0 +1,15 @@
+# This package is its own pnpm root.
+#
+# It exists to STOP pnpm's upward walk. A clone that lands inside another
+# pnpm workspace — which is how JVault develops it, so its own gates can
+# resolve the package from source — would otherwise have that workspace
+# adopted as the root, and pnpm would start relinking ITS node_modules.
+# This file prevents that; without it every command here would need
+# --ignore-workspace.
+packages: []
+
+# esbuild ships a platform binary its postinstall script unpacks; pnpm 10
+# blocks lifecycle scripts unless they are named here. Without it `tsup`
+# (and therefore `pnpm build`) fails on a fresh clone.
+onlyBuiltDependencies:
+  - esbuild

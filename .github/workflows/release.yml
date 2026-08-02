@@ -1,0 +1,154 @@
+# Publishes `@jvault/sdk` to npm when a `vX.Y.Z` tag is pushed.
+#
+# This automates steps 6 and 7 of `CHANGELOG.md`'s release checklist —
+# and only those. Steps 2-4 (the golden fixture, the API capture, the
+# public-surface diff) are human judgement about chain-visible bytes and
+# are deliberately NOT automated; they belong in the commit the tag
+# points at. What runs here is the same gate as `ci.yml`, then a publish
+# guarded by two facts about the tag: it names the version in
+# `package.json`, and `CHANGELOG.md` has a section for it.
+#
+# Requires one repository secret: NPM_TOKEN — an npm automation token
+# for the `@jvault` scope.
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  # Dispatch this ON A TAG for a full rehearsal: everything below runs,
+  # but the publish becomes `--dry-run` and no GitHub release is cut.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Deliberately unlike the group `ci.yml` computes when called from
+  # here (`${{ github.workflow }}` becomes THIS workflow's name inside a
+  # reusable call). Two runs sharing one group, with cancellation off,
+  # is a caller waiting on a callee waiting on the caller.
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Step 1 of the checklist, unmodified: typecheck, lint, build, tests,
+  # publint, attw — on the tagged commit, across every supported Node.
+  gate:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      # `gh release create`.
+      contents: write
+      # The OIDC token npm exchanges for a provenance attestation.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          # Kept in step with `ci.yml`'s PNPM_VERSION.
+          version: 10.18.3
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: pnpm
+          # Writes the .npmrc that makes NODE_AUTH_TOKEN mean something.
+          registry-url: 'https://registry.npmjs.org'
+
+      # Fails in seconds rather than after a full build, and never
+      # interpolates the secret into a shell command.
+      - name: The npm token is present
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NPM_TOKEN:-}" ]; then
+            echo "::error::NPM_TOKEN is not set. Add an npm automation token for the @jvault scope as a repository secret."
+            exit 1
+          fi
+
+      - name: The tag names the version in package.json
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            echo "::error::Run this on a tag, not on $GITHUB_REF_NAME. Tag the release commit v$version and push it."
+            exit 1
+          fi
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version — checklist step 5 bumps both together."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      # Doubles as the guard for checklist step 5: no section, no release.
+      - name: Take the release notes from CHANGELOG.md
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/notes.mjs" <<'EOF'
+          import { readFileSync } from 'node:fs';
+
+          const [version] = process.argv.slice(2);
+          const lines = readFileSync('CHANGELOG.md', 'utf8').split('\n');
+          // `^## ` only: `###` subheadings live inside a version's body,
+          // and the version heading itself reads `## 0.1.0 — 2026-08-02`.
+          const isHeading = (line) => /^## /.test(line);
+          const start = lines.findIndex(
+            (line) => isHeading(line) && line.slice(3).trim().split(/\s/)[0] === version,
+          );
+
+          if (start === -1) {
+            console.error(
+              `::error::CHANGELOG.md has no "## ${version}" section. ` +
+                'Date the `## [Unreleased]` heading into one before tagging (checklist step 5).',
+            );
+            process.exit(1);
+          }
+
+          const rest = lines.slice(start + 1);
+          const end = rest.findIndex(isHeading);
+          const body = (end === -1 ? rest : rest.slice(0, end)).join('\n').trim();
+          process.stdout.write(`${body}\n`);
+          EOF
+          node "$RUNNER_TEMP/notes.mjs" "$VERSION" > "$RUNNER_TEMP/notes.md"
+
+      - run: pnpm install --frozen-lockfile
+
+      # `package.json` has no `prepack`/`prepare` hook, so nothing builds
+      # `dist/` implicitly — and `files` ships `dist/` and nothing else.
+      # Without this step the tarball would be four files of metadata.
+      - run: pnpm build
+
+      # `--provenance` signs the tarball against this workflow run; npm
+      # verifies the `repository` field points back here, which it does.
+      # `publishConfig.access` is already "public", so no --access flag.
+      - name: Publish to npm
+        if: github.event_name == 'push'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance
+
+      # Provenance needs a real run to attest to, so the rehearsal drops
+      # the flag; everything else about the tarball is identical.
+      - name: Rehearse the publish
+        if: github.event_name != 'push'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --dry-run
+
+      - name: Cut the GitHub release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Remind about the docs
+        if: github.event_name == 'push'
+        run: |
+          echo "### Published \`@jvault/sdk@$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Checklist step 7 is not automated: publish the matching docs at <https://jvault.xyz/docs/>." >> "$GITHUB_STEP_SUMMARY"

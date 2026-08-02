@@ -1,0 +1,151 @@
+{
+  "_comment": [
+    "GET /api/v1/staking/pools \u2014 the wire shape emitted by",
+    "JVault's public API v1 pool serializer, wrapped in",
+    "the documented envelope. Addresses are the real mainnet ones the backend's",
+    "own serializer tests use.",
+    "pools[0] is the fully-resolved case; pools[1] is every documented",
+    "degradation at once: unresolved jetton metadata, no logo, no price, never",
+    "indexed. pools[0].reward_jettons[1].pool_reward_wallet is null on purpose \u2014",
+    "that is the ambiguous wallet->minter inversion the SDK must not guess past."
+  ],
+  "generated_at": 1900000100,
+  "count": 2,
+  "total": 2,
+  "limit": 100,
+  "offset": 0,
+  "pools": [
+    {
+      "address": "EQAsxaTq_7JGBs-aDDEE73NhWjbma6WNdPCSEC8OLSWJzy_U",
+      "name": "JVAULT LP",
+      "pool_id": 7,
+      "factory_address": "EQAYS3AO2NaFr5-wl1CU8QMiCxrP0OEXYn82iqnuST9FKo9I",
+      "url": "https://jvault.xyz/staking/v2/stake/JVAULT_LP",
+      "image_url": "https://jvault.xyz/media/mainnet_jvault_lp.webp",
+      "creator_address": "EQAXXM0dfKoqEZBFmfWIbZPBHSxAXwcvmWHznfduG6NfuBp1",
+      "indexed_at": 1750000000,
+      "contract_version": 2,
+      "is_inited": true,
+      "is_listed": true,
+      "is_featured": true,
+      "has_active_rewards": true,
+      "has_whitelist": false,
+      "chain_state_as_of": 1900000000,
+      "staked_jetton": {
+        "minter_address": "EQC8FoZMlBcZhZ6Pr9sHGyHzkFv9y2B5X9tN61RvucLRzFZz",
+        "symbol": "JVT",
+        "name": "JVault Token",
+        "decimals": 9,
+        "image_url": "https://jvault.xyz/media/jvt.webp"
+      },
+      "min_deposit": "1000000000",
+      "max_deposit": null,
+      "tvl": "12345678901234",
+      "tvl_weighted": "18000000000000",
+      "rewards_commission_bp": 500,
+      "lock_periods": [
+        {
+          "lock_period": 2592000,
+          "reward_multiplier_x1000": 1000,
+          "deposit_commission_bp": 100,
+          "instant_unstake_commission_bp": 2000,
+          "st_jetton_minter": "EQB38MI_M1NZoFrjxO_rTFFFSvDLD5iKF-1j1DVeSVyPwqGE",
+          "tvl": "5000000000000",
+          "tvl_limit": null,
+          "tvl_available": null
+        },
+        {
+          "lock_period": 7776000,
+          "reward_multiplier_x1000": 2500,
+          "deposit_commission_bp": 0,
+          "instant_unstake_commission_bp": 3000,
+          "st_jetton_minter": "EQA4Avu0d0em_7hNWwzsSuNvGXAn5TYKv80Qfoe6xM8Bt5QE",
+          "tvl": "7345678901234",
+          "tvl_limit": "10000000000000",
+          "tvl_available": "2654321098766"
+        }
+      ],
+      "reward_jettons": [
+        {
+          "minter_address": "EQBH-lTgGoe6x-wBoZGbOSBdVjfImvLEA2bueS_JR3GBsqFb",
+          "symbol": "TAU",
+          "name": "Taurus",
+          "decimals": 6,
+          "image_url": "https://jvault.xyz/media/tau.webp",
+          "pool_reward_wallet": "EQDWrnIXmUvHhI_btyFbsasN82q9JYvEOGZE1u2yk9gpI1E6",
+          "active_streams": 1,
+          "live_streams": 2,
+          "daily_distribution": "86400000000"
+        },
+        {
+          "minter_address": "EQBIzvHeNGl1CCALgCa_iC-OiK_4lFhs_TBKtRNjP6fi0024",
+          "symbol": "AIC",
+          "name": "AI Coin",
+          "decimals": 9,
+          "image_url": null,
+          "pool_reward_wallet": null,
+          "active_streams": 1,
+          "live_streams": 1,
+          "daily_distribution": "500000000000"
+        }
+      ],
+      "indicative": {
+        "as_of": 1900000000,
+        "prices_as_of": 1900000050,
+        "staked_jetton_price_ton": 0.0123,
+        "ton_price_usd": 3.14,
+        "tvl_ton": 151.85,
+        "tvl_usd": 476.809,
+        "daily_distribution_ton": 12.5,
+        "base_apr_bp": 2750,
+        "apr_bp_by_lock_period": {
+          "2592000": 2750,
+          "7776000": 6875
+        }
+      }
+    },
+    {
+      "address": "EQAnysVQODZ2XNEHUdJ6tKbhfXqA1MlIQwpagVE5c_m1HvAW",
+      "name": "SILENT",
+      "pool_id": 42,
+      "factory_address": "EQAYS3AO2NaFr5-wl1CU8QMiCxrP0OEXYn82iqnuST9FKo9I",
+      "url": "https://jvault.xyz/staking/v2/stake/SILENT",
+      "image_url": null,
+      "creator_address": "EQAXXM0dfKoqEZBFmfWIbZPBHSxAXwcvmWHznfduG6NfuBp1",
+      "indexed_at": null,
+      "contract_version": 2,
+      "is_inited": false,
+      "is_listed": false,
+      "is_featured": false,
+      "has_active_rewards": false,
+      "has_whitelist": true,
+      "chain_state_as_of": null,
+      "staked_jetton": {
+        "minter_address": "EQC7z7rRIGtxwDLTk4xMjaFONtIQKUzWMjsX8ck_pxun1JRO",
+        "symbol": null,
+        "name": null,
+        "decimals": null,
+        "image_url": null
+      },
+      "min_deposit": "0",
+      "max_deposit": "5000000000000",
+      "tvl": "0",
+      "tvl_weighted": "0",
+      "rewards_commission_bp": 0,
+      "lock_periods": [
+        {
+          "lock_period": 604800,
+          "reward_multiplier_x1000": 1000,
+          "deposit_commission_bp": 0,
+          "instant_unstake_commission_bp": 0,
+          "st_jetton_minter": "EQCMaXbltUEEFb3pCL1N7hXfsWepyHP8S7ioH28qtEipGBUB",
+          "tvl": "0",
+          "tvl_limit": null,
+          "tvl_available": null
+        }
+      ],
+      "reward_jettons": [],
+      "indicative": null
+    }
+  ]
+}

@@ -1,0 +1,622 @@
+{
+  "capturedAt": "2026-07-31",
+  "network": "mainnet",
+  "notes": [
+    "Ground truth for src/chain/derive.ts, captured live from toncenter v3.",
+    "Every `expected` in `stakeWalletVectors` is what the POOL ITSELF answered for",
+    "`get_stake_wallet_address(owner, lock_period)` — the offline derivation must reproduce it byte for byte.",
+    "12 vectors across 4 pools and 3 distinct stake_wallet_code cells; two owners per (pool, period) so a",
+    "derivation that ignored the owner could not pass. The ARNI-FARM / 2419200s / EQAZLiHp… vector resolves",
+    "to EQAVBsxO…, which is the StakeWallet captured in stake-wallet.stack.json — the two fixtures agree.",
+    "",
+    "`codeSource` says where to recover that pool's stake_wallet_code from an EXISTING fixture instead of",
+    "duplicating a ~9 kB code cell here: `pool-storage` = slot 4 of pool-storage.stack.json,",
+    "`stake-wallet-code` = slot 3 (`my_code()`) of the StakeWallet's own get_wallet_data. Verified equal",
+    "for ARNI-FARM (both hash 7797ff16f3893ad18f0863a3f2037c4b1078587d608e2dd077cc37a6ae09eff9).",
+    "",
+    "`referralVectors` pin deriveReferrerWalletAddress / deriveInviteeWalletAddress against contracts that",
+    "are live on mainnet right now (addresses taken from main_referrerwallet / main_inviteewallet).",
+    "",
+    "`calls` are extra toncenter captures in the `FixtureCall` shape used by test/mock-provider.ts. They are",
+    "replayed through `createMockProvider({ overrides })` by the chain tests. They live here rather than in a",
+    "new *.stack.json because that file list is owned by mock-provider.ts.",
+    "",
+    "Recapture: POST https://toncenter.com/api/v3/runGetMethod with",
+    "{address: <raw>, method, stack:[{type:\"slice\",value:<addr BOC b64, idx:false crc32:false>},{type:\"num\",value:\"<seconds>\"}]}"
+  ],
+  "stakeWalletVectors": [
+    {
+      "note": "ARNI_STONFI",
+      "pool": "EQBuoYNW8oszPQoi16HHRVkYe9OLmHm7Z85xZUVqIpB8hE68",
+      "owner": "EQAZLiHpmKTj59JeNIJTddkcn-viZcl2dhU9kcfxKxoBvf1x",
+      "lockPeriodSeconds": 172800,
+      "periodMinter": "EQBluv4-w4vIZXieM1Rqw7uK3AJP7wuF7cPtCSyoj_byx5LH",
+      "stakeWalletCodeHash": "f231cc88209d3cf705296824e27ffa853edea477e8f6524878df333f24ee06a0",
+      "codeSource": {
+        "kind": "pool-storage",
+        "address": "EQBuoYNW8oszPQoi16HHRVkYe9OLmHm7Z85xZUVqIpB8hE68"
+      },
+      "expected": "EQC-C2bgpHXXlbmE2dOg4GdT7-ZzmtfJ5Hj7Es4Cb4sCwgxM"
+    },
+    {
+      "note": "ARNI_STONFI",
+      "pool": "EQBuoYNW8oszPQoi16HHRVkYe9OLmHm7Z85xZUVqIpB8hE68",
+      "owner": "EQCBc0qq4qd3BnAS90AZOheQ_sHItHsC7nrJfODZq5w1dzzA",
+      "lockPeriodSeconds": 172800,
+      "periodMinter": "EQBluv4-w4vIZXieM1Rqw7uK3AJP7wuF7cPtCSyoj_byx5LH",
+      "stakeWalletCodeHash": "f231cc88209d3cf705296824e27ffa853edea477e8f6524878df333f24ee06a0",
+      "codeSource": {
+        "kind": "pool-storage",
+        "address": "EQBuoYNW8oszPQoi16HHRVkYe9OLmHm7Z85xZUVqIpB8hE68"
+      },
+      "expected": "EQDE6WpDaFQoO-MBRgcmN3_L8Ue9SRUmdEP8e74HFYTFcDeU"
+    },
+    {
+      "note": "STORM",
+      "pool": "EQDaC-uD4Q0GkTnG9lXqPb5HKgyUhlzcQVJOHJDnDyVNUdik",
+      "owner": "EQAZLiHpmKTj59JeNIJTddkcn-viZcl2dhU9kcfxKxoBvf1x",
+      "lockPeriodSeconds": 2592000,
+      "periodMinter": "EQDeU8vvc_d4-BDpMuEfrPK5gOEvWNBiAAE_qITcXwPLCfjN",
+      "stakeWalletCodeHash": "7797ff16f3893ad18f0863a3f2037c4b1078587d608e2dd077cc37a6ae09eff9",
+      "codeSource": {
+        "kind": "pool-storage",
+        "address": "EQDaC-uD4Q0GkTnG9lXqPb5HKgyUhlzcQVJOHJDnDyVNUdik"
+      },
+      "expected": "EQCwbQMpUgWwFa0dgzAuuAmRrbbwRGAVP2j4vkzSkv-KbR2Z"
+    },
+    {
+      "note": "STORM",
+      "pool": "EQDaC-uD4Q0GkTnG9lXqPb5HKgyUhlzcQVJOHJDnDyVNUdik",
+      "owner": "EQAPwadk2VmdicL7laIPkYKVrhf_U5Si7zyqxeXU4lSgX2-4",
+      "lockPeriodSeconds": 2592000,
+      "periodMinter": "EQDeU8vvc_d4-BDpMuEfrPK5gOEvWNBiAAE_qITcXwPLCfjN",
+      "stakeWalletCodeHash": "7797ff16f3893ad18f0863a3f2037c4b1078587d608e2dd077cc37a6ae09eff9",
+      "codeSource": {
+        "kind": "pool-storage",
+        "address": "EQDaC-uD4Q0GkTnG9lXqPb5HKgyUhlzcQVJOHJDnDyVNUdik"
+      },
+      "expected": "EQA6wImqHkiGa_dDlHF_xNCKKd-Bc-2zLtIo0_JP5XA3y3__"
+    },
+    {
+      "note": "SAUD (uninited)",
+      "pool": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw",
+      "owner": "EQAZLiHpmKTj59JeNIJTddkcn-viZcl2dhU9kcfxKxoBvf1x",
+      "lockPeriodSeconds": 7776000,
+      "periodMinter": "EQB-mDawayN4_83i8uF8nddqEpcET8NNqo99t4D0lT8g3sCr",
+      "stakeWalletCodeHash": "683c8b95134b6594ec30af4bed9a985dc1a591073ae473f5a4ae2f04ae74aac0",
+      "codeSource": {
+        "kind": "pool-storage",
+        "address": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw"
+      },
+      "expected": "EQBJURQ1NfGFXbhKIPZQ1fyrV_BA0tlw1X8ii0XMdW0FvUXQ"
+    },
+    {
+      "note": "SAUD (uninited)",
+      "pool": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw",
+      "owner": "EQCeVK__PrAX0L_IarGw2gaMj8ip5TQBcW6PlxKO7XLWWeu5",
+      "lockPeriodSeconds": 7776000,
+      "periodMinter": "EQB-mDawayN4_83i8uF8nddqEpcET8NNqo99t4D0lT8g3sCr",
+      "stakeWalletCodeHash": "683c8b95134b6594ec30af4bed9a985dc1a591073ae473f5a4ae2f04ae74aac0",
+      "codeSource": {
+        "kind": "pool-storage",
+        "address": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw"
+      },
+      "expected": "EQBXU1LvbZNz_nZVfPQFG1ubW0K2T5vcvwUDuir8sMj0MlMs"
+    },
+    {
+      "note": "SAUD (uninited)",
+      "pool": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw",
+      "owner": "EQAZLiHpmKTj59JeNIJTddkcn-viZcl2dhU9kcfxKxoBvf1x",
+      "lockPeriodSeconds": 15552000,
+      "periodMinter": "EQBlk4pLIyqgeSF5vZdT_Sia6os9ei5ftKOQdhF64klC_wjw",
+      "stakeWalletCodeHash": "683c8b95134b6594ec30af4bed9a985dc1a591073ae473f5a4ae2f04ae74aac0",
+      "codeSource": {
+        "kind": "pool-storage",
+        "address": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw"
+      },
+      "expected": "EQAZjIN8-cytDC_jxSTFm8vf956VOmvzh23DhteQHRNiSYzZ"
+    },
+    {
+      "note": "SAUD (uninited)",
+      "pool": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw",
+      "owner": "EQCeVK__PrAX0L_IarGw2gaMj8ip5TQBcW6PlxKO7XLWWeu5",
+      "lockPeriodSeconds": 15552000,
+      "periodMinter": "EQBlk4pLIyqgeSF5vZdT_Sia6os9ei5ftKOQdhF64klC_wjw",
+      "stakeWalletCodeHash": "683c8b95134b6594ec30af4bed9a985dc1a591073ae473f5a4ae2f04ae74aac0",
+      "codeSource": {
+        "kind": "pool-storage",
+        "address": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw"
+      },
+      "expected": "EQBSreC3dW7xm_sQNVYKSTVquDWtk6CQmhKa_1w8MLSP1Ttv"
+    },
+    {
+      "note": "SAUD (uninited)",
+      "pool": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw",
+      "owner": "EQAZLiHpmKTj59JeNIJTddkcn-viZcl2dhU9kcfxKxoBvf1x",
+      "lockPeriodSeconds": 31104000,
+      "periodMinter": "EQBxSI8ZgZttayS7QO7MP81TMQPKuINtCToJcH-91d0ZhfgX",
+      "stakeWalletCodeHash": "683c8b95134b6594ec30af4bed9a985dc1a591073ae473f5a4ae2f04ae74aac0",
+      "codeSource": {
+        "kind": "pool-storage",
+        "address": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw"
+      },
+      "expected": "EQANFF3pZgfDreOoBvm8eOMSpbQtaiwgDSPtxGgpBDWyOQ6I"
+    },
+    {
+      "note": "SAUD (uninited)",
+      "pool": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw",
+      "owner": "EQCeVK__PrAX0L_IarGw2gaMj8ip5TQBcW6PlxKO7XLWWeu5",
+      "lockPeriodSeconds": 31104000,
+      "periodMinter": "EQBxSI8ZgZttayS7QO7MP81TMQPKuINtCToJcH-91d0ZhfgX",
+      "stakeWalletCodeHash": "683c8b95134b6594ec30af4bed9a985dc1a591073ae473f5a4ae2f04ae74aac0",
+      "codeSource": {
+        "kind": "pool-storage",
+        "address": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw"
+      },
+      "expected": "EQDDg2mqYbVKbOMNwkJX174z5gdMTvM0R7cTZ66m-qW9Ekj3"
+    },
+    {
+      "note": "ARNI-FARM",
+      "pool": "EQCf6BfYF6a_C8ErumBLMMZyVJ_SKQp_xYwTYs8ecK3ATA7n",
+      "owner": "EQAZLiHpmKTj59JeNIJTddkcn-viZcl2dhU9kcfxKxoBvf1x",
+      "lockPeriodSeconds": 2419200,
+      "periodMinter": "EQCp27P5CnMd_q6DtZ0HkE5vKF5yB5l2mGWF4_VRfi4GAUvt",
+      "stakeWalletCodeHash": "7797ff16f3893ad18f0863a3f2037c4b1078587d608e2dd077cc37a6ae09eff9",
+      "codeSource": {
+        "kind": "stake-wallet-code",
+        "address": "EQAVBsxOzbVrhg62oLBbjwMz-YuIy_k7S8dpMG67oxlpuR5x"
+      },
+      "expected": "EQAVBsxOzbVrhg62oLBbjwMz-YuIy_k7S8dpMG67oxlpuR5x"
+    },
+    {
+      "note": "ARNI-FARM",
+      "pool": "EQCf6BfYF6a_C8ErumBLMMZyVJ_SKQp_xYwTYs8ecK3ATA7n",
+      "owner": "EQCBc0qq4qd3BnAS90AZOheQ_sHItHsC7nrJfODZq5w1dzzA",
+      "lockPeriodSeconds": 2419200,
+      "periodMinter": "EQCp27P5CnMd_q6DtZ0HkE5vKF5yB5l2mGWF4_VRfi4GAUvt",
+      "stakeWalletCodeHash": "7797ff16f3893ad18f0863a3f2037c4b1078587d608e2dd077cc37a6ae09eff9",
+      "codeSource": {
+        "kind": "stake-wallet-code",
+        "address": "EQAVBsxOzbVrhg62oLBbjwMz-YuIy_k7S8dpMG67oxlpuR5x"
+      },
+      "expected": "EQBF1RLRhr6M-UBBPb0ABhCMQzAdD-MJm7Oiw89GxdwoMWcm"
+    }
+  ],
+  "unknownLockPeriod": {
+    "seconds": 99999999,
+    "owner": "EQAZLiHpmKTj59JeNIJTddkcn-viZcl2dhU9kcfxKxoBvf1x",
+    "pools": [
+      "EQBuoYNW8oszPQoi16HHRVkYe9OLmHm7Z85xZUVqIpB8hE68",
+      "EQDaC-uD4Q0GkTnG9lXqPb5HKgyUhlzcQVJOHJDnDyVNUdik",
+      "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw",
+      "EQCf6BfYF6a_C8ErumBLMMZyVJ_SKQp_xYwTYs8ecK3ATA7n"
+    ],
+    "why": "Every one of these answered null_addr() — staking_pool/get_methods.fc:31-34. resolveStakeWalletAddress must return null too."
+  },
+  "referralVectors": [
+    {
+      "kind": "referrer",
+      "note": "referrer/rich",
+      "owner": "EQCovSj8c8Ik1I-RZt7dbIOEulYe-MfJ2SN5eMhxwfACvsM0",
+      "expected": "EQCoKuGCu6bh8AK1l67iGxqQhDrxplzycWK6cEZHjxkq1ghE"
+    },
+    {
+      "kind": "referrer",
+      "note": "referrer/small",
+      "owner": "EQD-WwERe-wu8bpuThCIcANnkJBtfSGhDCM_Gt_-7taRxDnm",
+      "expected": "EQAndUWj6mDwe4D34u3Mg-i3NvHzsd67mcIg3rtHDy2IT134"
+    },
+    {
+      "kind": "referrer",
+      "note": "referrer/zero-invitees",
+      "owner": "EQC8jM7hrU-TldFavx76UAJa5pjhDzYnj0bGymJDiV3bvwVv",
+      "expected": "EQDjTbjXACnnQEqvg9wNJCV1ofbowFG4t5ux7FZDsEHaYlHt"
+    },
+    {
+      "kind": "invitee",
+      "note": "invitee/bound",
+      "owner": "EQDtZ91HL9fRGJlGyceT2OEVLXfH3qCAaVUgRA6nz5ZuZRSu",
+      "expected": "EQBfQvVbyq2jigPYJiaTCkYib6iBf5fKmz8PJk1X0-klMy16"
+    },
+    {
+      "kind": "invitee",
+      "note": "invitee/unbound",
+      "owner": "EQDe6J4LVALgZfcpZEs74cGWLzO70Ctmi-YVEdLHVDXNyTXm",
+      "expected": "EQCy9pn5S1E6SKh136UHBpJx8nKY3WQhgu5Qk5lwpiiaxAOR"
+    }
+  ],
+  "calls": [
+    {
+      "label": "referrer/rich",
+      "why": "Real deployed ReferrerWallet owned by EQCovSj8c8Ik1I-RZt7dbIOEulYe-MfJ2SN5eMhxwfACvsM0.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQCoKuGCu6bh8AK1l67iGxqQhDrxplzycWK6cEZHjxkq1ghE",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 1104,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AVF6UfjnhEmpHyLNvbrZBwl0rD3xj5OyRvLxkOOD4AV9AkmjIj"
+            },
+            {
+              "type": "num",
+              "value": "0x7d0"
+            },
+            {
+              "type": "cell",
+              "value": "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"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckECDwEAA2UAART/APSkE/S88sgLAQIBYgIDAgLLBAUAU6FhA9qJofSAA/DC4fDIQa6TOv/wyfSAA/DF6Ahh8MciYcXwifCD8IXwhwHN07aLt+2wiIMcAkVvgAdDTA/pAMO1E0PpAAfhhcPhkINdJnX/4ZPpAAfhi9AQw+GORMOIBcbCRW+AB0x/TP9MfjQhgAMJbgHbGtC18/YS6hKeIGRBY1n6HCLsT+bRVT3JJ+ilUVBBSgYBw6azVIYomLgAzj1UhlMYIYnSKIhgAHMYSWWD8hHgAEk2GPAQy0CTiCxUgkoYwJOIcTgSUgpUgkmQYQTNvVSCAL1UggHSKBn0GBBgAEmJr4HwSamYXkqBvVSCAfQYEXGBNhDADgL0EshYzxbLH8mIAXAgyMsBE/QA9ADLAMn5AIMJyMsKy//J0AHHBfKy+ESzjkRfA9IAAY4m1AHQAfQEMMhYzxbJcCDIywET9AD0AMsAyfkAgwnIywrL/8nQ+GKVMIsC+GLi+EPI+EHPFvhCzxb0AMntVOCCCOThwHL7AiIHCAEU/wD0pBP0vPLICwkBbIIQVcNbQLr4QosCxwWzsJMTXwPjDfhBAXCDBoIQ1TJ224AYyMsFUAXPFlj6AhPLiss/yQH7AA0CAs8KCwCh2ZmOg6a5D9IBh2omh9IBgA44L5WX0gOBBBCBY7XLnkZY/ln/wUZ4tlgGSJOADAIDhADGRlgqgC54soAf0BCeW0iXoAZID9hBhqAPaqahh9gkAce8zVIYuUGAARwwvgbg4AM49VIZTGCGJ0iiIYABzGEllg/JwKJi4AM49VIZTGCGJ0iiIYABzGEllg/IQzBlBAMNQANSCTpjBAMNQEdJUKhEIVMJxSamQXkqBPVSCAXQYEMiY8YbDAA2gC4BywcBcAGceqkMpjBDE6RREMAA5jCSywfkAPwD0ngw+ENSQIAg9A5voZP6ADCSMHDiUwGgIMEAlDAxo3CRMeIhwwCOUAPIyx8Syz/4Qc8WUjDLH8p4yfhCcFiDBnCAGMjLBVAFzxZQA/oCE8tpEvQAyQH7CDDIAfoC+EMSgCD0Q/hj+EPI+EHPFvhCzxb0AMntVNsx4BAkXwQAYpYieqkIwACVAnqpBALogC4BywcBlYAwAcsH5AFwAZx6qQymMEMTpFEQwADmMJLLB+SFO5BC"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "referrer/small",
+      "why": "Real deployed ReferrerWallet owned by EQD-WwERe-wu8bpuThCIcANnkJBtfSGhDCM_Gt_-7taRxDnm.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQAndUWj6mDwe4D34u3Mg-i3NvHzsd67mcIg3rtHDy2IT134",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 1104,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4Afy2AiL32F3jdNycIRDgBs8hINr6Q0IYRn41v/3drSOJBPVihr"
+            },
+            {
+              "type": "num",
+              "value": "0x5dc"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckECDgEAAfEAAgPMQAECAgEgAwQBI7uwAAAAAAAAAAAAAAAAAAAAMA0CASAFBgEjtwAAAAAAAAAAAAAAAAAAAABgDAEvqFgJVa7NLtgAAAAAAAAAAAAAAAAAAADABwIBWAgJAI+hcAKBIvfqsH1GuriwRAM9fHB0dMWrU4BOkAw9+LfKkreaNAAAAAAAAAAAAAAAAAAAAAAwtamIMCeLyCtYXiCC8iIhAPrfO2ABIbYAAAAAAAAAAAAAAAAAAAAGCgEhvAAAAAAAAAAAAAAAAAAAAAYLAJGhcAEc0MLTUwcPhT7cUgeS3DpAhIGReAamNCQWg6GSBWl6VAAAAAAAAAAAAAAAAAAAAABpmOPhQ2r0AAAAAAAAAAABVUSzGX0gAIehcALcYnnpZmvMIN9O39Ysw+oGhpFfbKZ2XOOpB0uN/8/gNAAAAAAAAAAAAAAAAAAAAABauBdEwXR8AAAAAAAAAAAAIACPoXACuijgKozCNJJxsxCxdwNC2sGf2W43zhnk97Mpw/pvlUQAAAAAAAAAAAAAAAAAAAAAAAAUPDXPZK1bAAAAAAAAAQNLlXFgAI+hcAG8aYPcEWWZMCZhBLuEvF8V81R+8t6wxb0V+QHUrn4FhAAAAAAAAAAAAAAAAAAAAAHHKztCffUwAAAAAAAAAAABBr7TSiDKnufk"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckECDwEAA2UAART/APSkE/S88sgLAQIBYgIDAgLLBAUAU6FhA9qJofSAA/DC4fDIQa6TOv/wyfSAA/DF6Ahh8MciYcXwifCD8IXwhwHN07aLt+2wiIMcAkVvgAdDTA/pAMO1E0PpAAfhhcPhkINdJnX/4ZPpAAfhi9AQw+GORMOIBcbCRW+AB0x/TP9MfjQhgAMJbgHbGtC18/YS6hKeIGRBY1n6HCLsT+bRVT3JJ+ilUVBBSgYBw6azVIYomLgAzj1UhlMYIYnSKIhgAHMYSWWD8hHgAEk2GPAQy0CTiCxUgkoYwJOIcTgSUgpUgkmQYQTNvVSCAL1UggHSKBn0GBBgAEmJr4HwSamYXkqBvVSCAfQYEXGBNhDADgL0EshYzxbLH8mIAXAgyMsBE/QA9ADLAMn5AIMJyMsKy//J0AHHBfKy+ESzjkRfA9IAAY4m1AHQAfQEMMhYzxbJcCDIywET9AD0AMsAyfkAgwnIywrL/8nQ+GKVMIsC+GLi+EPI+EHPFvhCzxb0AMntVOCCCOThwHL7AiIHCAEU/wD0pBP0vPLICwkBbIIQVcNbQLr4QosCxwWzsJMTXwPjDfhBAXCDBoIQ1TJ224AYyMsFUAXPFlj6AhPLiss/yQH7AA0CAs8KCwCh2ZmOg6a5D9IBh2omh9IBgA44L5WX0gOBBBCBY7XLnkZY/ln/wUZ4tlgGSJOADAIDhADGRlgqgC54soAf0BCeW0iXoAZID9hBhqAPaqahh9gkAce8zVIYuUGAARwwvgbg4AM49VIZTGCGJ0iiIYABzGEllg/JwKJi4AM49VIZTGCGJ0iiIYABzGEllg/IQzBlBAMNQANSCTpjBAMNQEdJUKhEIVMJxSamQXkqBPVSCAXQYEMiY8YbDAA2gC4BywcBcAGceqkMpjBDE6RREMAA5jCSywfkAPwD0ngw+ENSQIAg9A5voZP6ADCSMHDiUwGgIMEAlDAxo3CRMeIhwwCOUAPIyx8Syz/4Qc8WUjDLH8p4yfhCcFiDBnCAGMjLBVAFzxZQA/oCE8tpEvQAyQH7CDDIAfoC+EMSgCD0Q/hj+EPI+EHPFvhCzxb0AMntVNsx4BAkXwQAYpYieqkIwACVAnqpBALogC4BywcBlYAwAcsH5AFwAZx6qQymMEMTpFEQwADmMJLLB+SFO5BC"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "referrer/zero-invitees",
+      "why": "Real deployed ReferrerWallet owned by EQC8jM7hrU-TldFavx76UAJa5pjhDzYnj0bGymJDiV3bvwVv.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQDjTbjXACnnQEqvg9wNJCV1ofbowFG4t5ux7FZDsEHaYlHt",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 1104,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AXkZncNanycrorV+PfSgBLXNMcIebE8ejY2UxIcSu7d/CIPVJ8"
+            },
+            {
+              "type": "num",
+              "value": "0x3e8"
+            },
+            {
+              "type": "list",
+              "value": []
+            },
+            {
+              "type": "cell",
+              "value": "te6cckECDwEAA2UAART/APSkE/S88sgLAQIBYgIDAgLLBAUAU6FhA9qJofSAA/DC4fDIQa6TOv/wyfSAA/DF6Ahh8MciYcXwifCD8IXwhwHN07aLt+2wiIMcAkVvgAdDTA/pAMO1E0PpAAfhhcPhkINdJnX/4ZPpAAfhi9AQw+GORMOIBcbCRW+AB0x/TP9MfjQhgAMJbgHbGtC18/YS6hKeIGRBY1n6HCLsT+bRVT3JJ+ilUVBBSgYBw6azVIYomLgAzj1UhlMYIYnSKIhgAHMYSWWD8hHgAEk2GPAQy0CTiCxUgkoYwJOIcTgSUgpUgkmQYQTNvVSCAL1UggHSKBn0GBBgAEmJr4HwSamYXkqBvVSCAfQYEXGBNhDADgL0EshYzxbLH8mIAXAgyMsBE/QA9ADLAMn5AIMJyMsKy//J0AHHBfKy+ESzjkRfA9IAAY4m1AHQAfQEMMhYzxbJcCDIywET9AD0AMsAyfkAgwnIywrL/8nQ+GKVMIsC+GLi+EPI+EHPFvhCzxb0AMntVOCCCOThwHL7AiIHCAEU/wD0pBP0vPLICwkBbIIQVcNbQLr4QosCxwWzsJMTXwPjDfhBAXCDBoIQ1TJ224AYyMsFUAXPFlj6AhPLiss/yQH7AA0CAs8KCwCh2ZmOg6a5D9IBh2omh9IBgA44L5WX0gOBBBCBY7XLnkZY/ln/wUZ4tlgGSJOADAIDhADGRlgqgC54soAf0BCeW0iXoAZID9hBhqAPaqahh9gkAce8zVIYuUGAARwwvgbg4AM49VIZTGCGJ0iiIYABzGEllg/JwKJi4AM49VIZTGCGJ0iiIYABzGEllg/IQzBlBAMNQANSCTpjBAMNQEdJUKhEIVMJxSamQXkqBPVSCAXQYEMiY8YbDAA2gC4BywcBcAGceqkMpjBDE6RREMAA5jCSywfkAPwD0ngw+ENSQIAg9A5voZP6ADCSMHDiUwGgIMEAlDAxo3CRMeIhwwCOUAPIyx8Syz/4Qc8WUjDLH8p4yfhCcFiDBnCAGMjLBVAFzxZQA/oCE8tpEvQAyQH7CDDIAfoC+EMSgCD0Q/hj+EPI+EHPFvhCzxb0AMntVNsx4BAkXwQAYpYieqkIwACVAnqpBALogC4BywcBlYAwAcsH5AFwAZx6qQymMEMTpFEQwADmMJLLB+SFO5BC"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "invitee/bound",
+      "why": "Real deployed InviteeWallet owned by EQDtZ91HL9fRGJlGyceT2OEVLXfH3qCAaVUgRA6nz5ZuZRSu.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQBfQvVbyq2jigPYJiaTCkYib6iBf5fKmz8PJk1X0-klMy16",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 962,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "-0x1"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AdrPuo5fr6IxMo2Tjyexwipa74+9QQDSqkCIHU+fLNzLD69QeA"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AVBVwwV3TcPgBWsvXcQ2NSEIdeNMueTixXTgjI8eMlWtBWw8ww"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAwEAGAACA8xAAQIAELs2FanGYn6AAAy+tDWk6QBwZ0/5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "invitee/unbound",
+      "why": "Real deployed InviteeWallet owned by EQDe6J4LVALgZfcpZEs74cGWLzO70Ctmi-YVEdLHVDXNyTXm.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQCy9pn5S1E6SKh136UHBpJx8nKY3WQhgu5Qk5lwpiiaxAOR",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 962,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "-0x1"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4Ab3RPBaoBcDL7lLIlnfDgyxeZ3egVs0XzCojpY6oa5uTCzTDIq"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAAwAAASCUQYZV"
+            },
+            {
+              "type": "list",
+              "value": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "referrer/not-deployed",
+      "why": "The referrer wallet derived from EQAZLiHpmKTj59JeNIJTddkcn-viZcl2dhU9kcfxKxoBvf1x, who has never used referrals. toncenter answers HTTP 200 with exit_code -13 and gas_used 0 — the real \"no code\" shape, not a 404.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQAfP31AtF75NoIgtdUygF95JkN80SF8ssylLgrNb67vaG3w",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 0,
+          "exit_code": -13,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x1b081"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "invitee/not-deployed",
+      "why": "The invitee wallet derived from EQAZLiHpmKTj59JeNIJTddkcn-viZcl2dhU9kcfxKxoBvf1x, who has never used referrals. toncenter answers HTTP 200 with exit_code -13 and gas_used 0 — the real \"no code\" shape, not a 404.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQBpEpGmofQKHFT_vexVAPHjpBkUIm02Z78N7dkb8r3n7AqP",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 0,
+          "exit_code": -13,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x1b081"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "jetton-master/get_jetton_data/EQCgLnpH",
+      "why": "TEP-64 OFF-CHAIN layout (tag 0x01): the content cell holds only a meta.ston.fi URI. The chain layer must return the URI and NOT fetch it.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQCgLnpHs2Cer8zoRPII_sb5W6t1LaXExPnBXJDg8-GXuHVM",
+        "method": "get_jetton_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 46520,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x32d067725c73"
+            },
+            {
+              "type": "num",
+              "value": "-0x1"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AUWVNAKxpAh8rVYNOnCjx+QkfOY+jIY+NyJtROqyGO4pB0PLNa"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAZQAAxgFodHRwczovL21ldGEuc3Rvbi5maS9scC92MS8wOkEwMkU3QTQ3QjM2MDlFQUZDQ0U4NDRGMjA4RkVDNkY5NUJBQjc1MkRBNUM0QzRGOUMxNUM5MEUwRjNFMTk3QjguanNvbhGPdlU="
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAIwAIQgLACDZEDQhORPuUMWEyrFohQX709CnuCbVWC1Z4szTD6PedWHM="
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "jetton-master/get_jetton_data/EQBynBO2",
+      "why": "TEP-64 SEMI-CHAIN layout: an on-chain dict carrying `uri` + `decimals` (\"6\") and nothing else.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQBynBO23ywHy_CgarY9NK9FTz0yDsG82PtcbSTQgGoXwiuA",
+        "method": "get_jetton_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 36272,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x8c0d27af12"
+            },
+            {
+              "type": "num",
+              "value": "-0x1"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAAwAAASCUQYZV"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckECCQEAASEAAQMAwAECASACAwIBbgQFAUO/90B+l48BpAcRQRsay3c6lr3ZP6g7tcqENQE8jEs6yR9ACAFBvwQXWzHavQAMl6U1YjOURvlv9u3O0N9xR7KQ5F9ekPj2BgFBvwOXXtqKbOS+FB2/hXKLyBTxWwjOHKMTjPJ6N2x7oJ8yBwCcAGh0dHBzOi8vYnJpZGdlLnRvbi5vcmcvdG9rZW4vMS8weGRhYzE3Zjk1OGQyZWU1MjNhMjIwNjIwNjk5NDU5N2MxM2Q4MzFlYzcucG5nAJ4AaHR0cHM6Ly9icmlkZ2UudG9uLm9yZy90b2tlbi8xLzB4ZGFjMTdmOTU4ZDJlZTUyM2EyMjA2MjA2OTk0NTk3YzEzZDgzMWVjNy5qc29uAAQANmruVQ8="
+            },
+            {
+              "type": "cell",
+              "value": "te6cckECEwEAA4UAART/APSkE/S88sgLAQIBYgIDAgLLBAUAG6D2BdqJofQB9IH0gamjAgHOBgcCAVgKCwL3CDHAJJfBOAB0NMDAXGwlRNfA/Ad4PpA+kAx+gAxcdch+gAx+gAwc6m0AALTHwHbPFsyNDQ0JIIQD4p+pbqaMGwiNl4xECPwGuAkghAXjUUZupswbCJeMhAkQwDwG+A3WzaCEFlfB7y6nwJxsPLSwFAjuvLixgHwHOBfBYAgJABE+kQwwADy4U2AAXIBP+DMgbpUwgLH4M94gbvLSmtDTBzHT/9P/9ATTB9Qw0PoA+gD6APoA+gD6ADAACIQP8vACAVgMDQIBSBESAfcBdM/AQH6APpAIfAB7UTQ+gD6QPpA1NFRNqFSLMcF8uLBKsL/8uLCVDRCcFQgE1QUA8hQBPoCWM8WAc8WzMkiyMsBEvQA9ADLAMkgcAH5AHTIywISygfL/8nQBPpA9AQx+gAg10nCAPLixMiAGAHLBVAHzxZw+gJ3ActrgDgLzO1E0PoA+kD6QNTRCtM/AQH6AFFRoAX6QPpAU13HBVRzb3BUIBNUFAPIUAT6AljPFgHPFszJIsjLARL0APQAywDJcAH5AHTIywISygfL/8nQUA/HBR6x8uLDDPoAUcqhKbYIGaFQB6AYoSaSbFXjDSXXCwHDACHCALCAPEACqE8zIghAXjUUZWAoCyx/LP1AH+gIizxZQBs8WJfoCUAPPFslQBcwjkXKRceJQB6gToAiqAFAEoBegFLzy4sUByYBA+wBDAMhQBPoCWM8WAc8WzMntVAByUmmgGKHIghBzYtCcKQLLH8s/UAf6AlAEzxZQB88WyciAEAHLBSfPFlAE+gJxActqE8zJcfsAUEITAHSOI8iAEAHLBVAGzxZQBfoCcAHLaoIQ1TJ221gFAssfyz/JcvsAklsz4kADyFAE+gJYzxYBzxbMye1UAOs7UTQ+gD6QPpA1NEF0z8BAfoAIcIA8uLC+kD0BAHQ05/RAdFRYqFSWMcF8uLBJsL/8uLCyIIQe92X3lgEAssfyz8B+gIjzxYBzxYTy5/JyIAYAcsFI88WcPoCcQHLaszJgED7AEATyFAE+gJYzxYBzxbMye1UgAIcgCDXIe1E0PoA+kD6QNTRBNMfAYQPIYIQF41FGboCghB73ZfeuhKx8vTTPwEw+gAwE6BQI8hQBPoCWM8WAc8WzMntVINjFu1o="
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "jetton-master/get_jetton_data/EQAvlWFD",
+      "why": "TEP-64 semi-chain again, with decimals \"9\" — a second real example of the dict-with-uri shape.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQAvlWFDxGF2lXm67y4yzC17wYKD9A0guwPkMs1gOsM__NOT",
+        "method": "get_jetton_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 5679,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x58dd1212b6c458617"
+            },
+            {
+              "type": "num",
+              "value": "-0x1"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAAwAAASCUQYZV"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBBgEAiQABAwDAAQIBIAIDAUO/+HLr21FNnJfCg7fwrlF5Ap4rYRnDlGJxnk9G7Y90E+ZABAFDv/dAfpePAaQHEUEbGst3Opa92T+oO7XKhDUBPIxLOskfQAUAXgBodHRwczovL2Nkbi5qb2luY29tbXVuaXR5Lnh5ei9jbGlja2VyL25vdC5qc29uAAQAOYPYoig="
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAIwAIQgK6KRjIlH6bJa+awbiDNXdUFz5YEvgHo9bmQqFHCVlTlSN648M="
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "jetton-master/get_jetton_data/EQCp27P5",
+      "why": "Fully ON-CHAIN TEP-64 dict (name/symbol/decimals/image/description). This is the ARNI-FARM 28-day period minter — the `minter_address` in the captured StakeWallet's slot 14.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQCp27P5CnMd_q6DtZ0HkE5vKF5yB5l2mGWF4_VRfi4GAUvt",
+        "method": "get_jetton_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 1379,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x0"
+            },
+            {
+              "type": "num",
+              "value": "-0x1"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AT/QL7AvTX4Xgld0wJZhjOSpP6RSFP+LGCbFnjzhW4CZDUoMVc"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckECEAEAAcIAAQMAwAECASACAwFDv/CC62Y7V6ABkvSmrEZyiN8t/t252hvuKPZSHIvr0h8ewAQCASAFBgCEAGh0dHBzOi8vanZhdWx0Lnh5ei9tZWRpYS9zdGFraW5nX3YyL2ltYWdlcy9tYWlubmV0X0FSTkktRkFSTS53ZWJwAgEgBwgCASALDAFBv0VGpv/ht5z92GutPbh0MT3N4vsF5qdKp/NVLZYXx50TCQFBv27U+UKnhIziywZrd6ESjGof+MQ/Q4otziRhK6n/q4sDCgAwAExQIHN0YWtlZCBvbiBKVmF1bHQueHl6ABQAc3QtTFAtMjhEAUG/Ugje9G9aHU+dzmarMJ9KhRMF8Wb5Hvedkj71jjT5ogkNAUG/XQH6XjwGkBxFBGxrLdzqWvdk/qDu1yoQ1ATyMSzrJH0PAf4AVGhlc2UgamV0dG9ucyBjb25maXJtIG93bmVyc2hpcCBvZiBKZXR0b24gc3Rha2VkIG9uIEpWYXVsdC54eXouClN0YWtpbmcgcG9vbCBsaW5rOiBodHRwczovL2p2YXVsdC54eXovc3Rha2luZy92Mi9zdGFrZS9BUk5JLUZBDgAEUk0ABAA5VBIiqQ=="
+            },
+            {
+              "type": "cell",
+              "value": "te6cckECIwEADDsAART/APSkE/S88sgLAQIBYgIDAgLLBAUCASAgIQJH07aLt+zMixwCSXwPg0NMD+kAwgCSBLOxw+DhzqbQAAnGw4wKBgcBw6azVIYomLgAzj1UhlMYIYnSKIhgAHMYSWWD8hHgAEk2GPAQy0CTiCxUgkoYwJOIcTgSUgpUgkmQYQTNvVSCAL1UggHSKBn0GBBgAEmJr4HwSamYXkqBvVSCAfQYEXGBNhDAHwD0XwOAINch0x8wghBEvB/juo5Gf/hp+E74SvhJ+Ef4RvhF+EPIyx/4RPoC9AD0AMsH+Ej6AsoAyw/4S/oC+Ez6AvhN+gL0AMnI+EHPFvhPzxb4Qs8WzMntVN74QnAggEKCENUydtuAGMjLBVAFzxZY+gITy4rLP8kB+wAC/u1E0PpAAfhh+kAB+G/6QAH4YtQB0AHR0x8B+GP6AAH4ZPQEAfhl9AQB+GbTBwH4Z/oAAfho0gAB+Glw+HAg10mOHH/4cNMPAfhq+gAB+Gv6AAH4bPoAAfht9AQB+G7e0QPTH9M/ggjk4cBy+wIighDWikrBuuMCIoIQnq2h2boICQPyMjP6AAH4bPoAAfht0w8B+Gr6AAH4a/QEAfhu+gD6APhEI6D4SKD4Tbz4SbOxjjswMvhDghCeraHZyMsfFMs/+ELPFhPLH1j6AgH6AslwAYMGcIAYyMsFUAXPFlAD+gITy2kS9ADJAfsIMOD4QVJgxwXjD/hEAaD4ZAoLHgP0ju5sQfpA+EH4T/hD+CoQVhA0ECMQJnECyMsfEssSychQBc8WUAPPFgHPFhLMyXAgyMsBE/QA9ADLAMn5AIMJyMsKy//J0AHHBfKygCDXIfhCcI0GVRyYW5zZmVyIHdhcyB1bnN1Y2Nlc3NmdWyCDBuD4QVJgxwXjACIPEBEAqDAyM3BUMiNVIIMGcPhp+EX4Q4IQ9cW6o8jLHxXLP/hCzxYUyx/4RPoCFcp4EvQAUAT6AgH6Asn4QUMTcIAYyMsFUAXPFlAD+gITy2kS9ADJAfsIMAHMMfpA+EH4T/hD+CopBEMTJgJxAsjLHxLLEsnIUAXPFlADzxYBzxYSzMlwIMjLARP0APQAywDJ+QCDCcjLCsv/ydABxwXystQw0PpA+gD6APQEB4II5OHAoIIIB+V8cPg2oFQ5SCtxDAG4cPhpyFAEzxbJcCD4Q4IQ9cW6o8jLHxbLP/hCzxYVyx9QCPoCE8p4FfQAFcsHWM8WE8zJ+EEDcIAYyMsFUAXPFlAD+gITy2kS9ADJAfsIMHD4RfgoVQJxJVRKMBwNAe5w+GnIUATPFslwIPhDghD1xbqjyMsfFss/+ELPFhXLH1AI+gITyngV9AAVywdYzxYTzMn4QQNwgBjIywVQBc8WUAP6AhPLaRL0AMkB+wgwJZQQJWwx4w0BcIEAgoIQ1TJ224AYyMsFUAXPFlj6AhPLiss/yQH7AA4AbIIQc2LQnMjLH1JQyz8j+gJYzxZQA88WyfhCQFVxcIAYyMsFUAXPFlAD+gITy2kS9ADJAfsIMADQcIAYyMsFUAXPFlAD+gITy4pYzxbJAfsIMPhEAfoAMKD4ZH/4afhO+Er4SfhH+Eb4RfhDyMsf+ET6AvQA9ADLB/hI+gLKAMsP+Ev6AvhM+gL4TfoC9ADJyPhBzxb4T88W+ELPFszJ7VQB/CKCEK6TB866jnJsQvQEAfhl+kAwAXCBAIKCENUydtuAGMjLBVAFzxZY+gITy4rLP8kB+wB/+Gn4TvhK+En4R/hG+EX4Q8jLH/hE+gL0APQAywf4SPoCygDLD/hL+gL4TPoC+E36AvQAycj4Qc8W+E/PFvhCzxbMye1U2zHgIhIE0oIQW4jlzLqOM2wy+kDtRPgjghCqtKjvcIAQyMsFUAbPFiX6AhXLahTLHxTLP1AEzxbLH8wBzxbJgwb7AOD4QhbHBfKyIYIQeNnxCbrjAiGCCWjUt7rjAiGCEEmakmK64wIhghCkkQ8auhMUFRYA8oIQSxTEhbqOSl8GcPhp+E74SvhJ+Ef4RvhF+EPIyx/4RPoC9AD0AMsH+Ej6AsoAyw/4S/oC+Ez6AvhN+gL0AMnI+EHPFvhPzxb4Qs8WzMntVNsx4CKCEOLS0hG6jhpsUfQEIW6RMZMB+wTi9AQwIG6RMJLtVOLbMeABxjEBqgCCCOThwKCCA/HEcPg2oIILRzvAoBK+8o34SfK4+EX4Q4IQRLwf48jLHxPLP/hCzxYSyx/4RPoC9AABzxbJ+EFwWIMGcIAYyMsFUAXPFlAD+gITy2kS9ADJAfsIMHD4aR4B/DEBqgCCCOThwKCCCAgznHD4NqASvvKN+EnyuPhHwQ/yvQH6ANFwIaNTERA0QTAVgwZw+Gn4RfhDghD1xbqjyMsfFcs/+ELPFhTLH/hE+gIVyngS9ABQBPoCAfoCyfhBQxNwgBjIywVQBc8WUAP6AhPLaRL0AMkB+wgw+EQhoRcD+DH4SfK4A/oA0wDRAqcDggjk4cCgggtHO8CggggJAqRw+Dag+EtSMKigE77yjfhI+EQSqKBSELvyrnAh+CP4Q6H4RoAg9H9vpZNTA7CK6F8DcCGfMPhKUhCBJxCphFyhE6AC3vhGgCD0jm+lMJX4RFJAvIroWyGjQBVwgwYYGRoC3o7cMQGqAIII5OHAoIIICONkcPg2oBK+8o34SfK4cAL0BDAggCD0hm+lMpEBjiX4RlIQgCD0Zm+hAvhmAZv6ADAUoPhHpfhnA5Ew4iGAIPR8b6Uy6FtwVDERJFAzgwbgAYIQD4p+pbrjAl8EhA/y8BscAOz4ZPhIIaD4aPhEwv/yrvgj+EaAIPQOb6GU+gAwoJYw+Eek+GfiyAH6Avgj+EaAIPRD+Gb4TvhK+En4R/hG+EX4Q8jLH/hE+gL0APQAywf4SPoCygDLD/hL+gL4TPoC+E36AvQAycj4Qc8W+E/PFvhCzxbMye1UAIQC+gBTFLuOGjAy+EZSEIAg9Fsw+Gb4RoAg9H5vpfhHpfhnjhTIUSWhEvoC+EZSMIAg9EP4ZiNQI+JRQ6FQU6BBRAMAeAH6AFMUu44dMBOh+EZSMIAg9Fsw+Gb4RhOAIPR+b6Uw+Eel+GeOFAHIBaEU+gL4RlIggCD0Q/hmcFAz4gGucPhp+EX4Q4IQ9cW6o8jLHxXLP/hCzxYUyx/4RPoCFcp4EvQAUAT6AgH6Asn4QUMTcIAYyMsFUAXPFlAD+gITy2kS9ADJAfsIMPhIURKhofho+EQBofhkHgGqcPhp+EX4Q4IQ9cW6o8jLHxXLP/hCzxYUyx/4RPoCFcp4EvQAUAT6AgH6Asn4QUMTcIAYyMsFUAXPFlAD+gITy2kS9ADJAfsIMPhEIaD4ZPhIAaH4aB4B/PhJ8rgD+gD4RFIgu/Ku+ExSIL7yqfpA+E5unvhOUiCBAQv0Cm+hMfK53/pA9AH6AFFRIJEhkXDioAGgggnJw4CggggQimBw+DagFr7yjfhFyFjPFlAF+gL4RPoCFPQAWM8WyfhO+EqCENaKSsHIyx8Wyz/4TPoC+E36AhXLDx0B9vhL+gIU9AAh+gJw+gL4Qs8WE8zJ+EH4T/hD+CoQNBAjECVxAsjLHxLLEsnIUAXPFlADzxYBzxYSzMlwIMjLARP0APQAywDJIPkAgwnIywrL/8nQcEADgwZzgBDIywVQBs8WUAT6AhTLaswS9ADJAfsIMPhEAaH4ZHD4aR4AhvhO+Er4SfhH+Eb4RfhDyMsf+ET6AvQA9ADLB/hI+gLKAMsP+Ev6AvhM+gL4TfoC9ADJyPhBzxb4T88W+ELPFszJ7VQAYpYieqkIwACVAnqpBALogC4BywcBlYAwAcsH5AFwAZx6qQymMEMTpFEQwADmMJLLB+QA1b/YF2omh9IAD8MP0gAPw3/SAA/DFqAOgA6OmPgPwx/QAA/DJ6AgD8MvoCAPwzaYOA/DP9AAD8NGkAAPw0uHw4EGukxw4//Dhph4D8NX0AAPw1/QAA/DZ9AAD8NvoCAPw3b2j8InwhfCf8FUAfm9hA9qJofSAA/DD9IAD8N/0gAPwxagDoAOjpj4D8Mf0AAPwyegIA/DL6AgD8M2mDgPwz/QAA/DRpAAD8NLh8OBBrpMcOP/w4aYeA/DV9AAD8Nf0AAPw2fQAA/Db6AgD8N29o/CD8IXwh/CJ8IvwjfCP8JHwk/CV8JfwmfCbCIACPhO+E/1gnZL"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "metadata/not-indexed",
+      "why": "toncenter answers HTTP 200 with an EMPTY OBJECT for a master it has no content for — captured verbatim against 0:187f…7bdb, then re-pointed at the ARNI period minter so `readJettonMetadata` exercises its chain fallback. Body real, address substituted.",
+      "request": {
+        "kind": "GET",
+        "path": "/metadata",
+        "params": {
+          "address": "EQCp27P5CnMd_q6DtZ0HkE5vKF5yB5l2mGWF4_VRfi4GAUvt"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {}
+      }
+    }
+  ]
+}

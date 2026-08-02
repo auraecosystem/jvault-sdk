@@ -1,0 +1,694 @@
+{
+  "$README": [
+    "Hand-derived test vectors for src/math/**. Every `expected` value was computed",
+    "by evaluating the FunC source by hand, NOT by running the TypeScript and recording",
+    "its output — a fixture generated from the implementation proves only that the",
+    "implementation is deterministic.",
+    "",
+    "Contract source root: staking-v2/src/contracts/ -- github.com/JVault-app/staking-v2",
+    "  DISTRIBUTED_REWARDS_DIVIDER (DRD) = 10^38   imports/constants.fc:151",
+    "  DISTRIBUTION_SPEED_DIVIDER  (DSD) = 86400   imports/constants.fc:150",
+    "  REWARD_MULTIPLIER_DIVIDER   (RMD) = 1000    imports/constants.fc:149",
+    "  COMMISSION_DIVIDER          (CD)  = 10000   imports/constants.fc:147",
+    "",
+    "All amounts are decimal strings holding integer base units (JSON has no bigint).",
+    "`nowSec` is 1800000000 throughout; every timestamp below is that anchor plus or",
+    "minus a round offset so the intended branch is obvious by inspection.",
+    "",
+    "Fields named `rejected*` hold what a KNOWN-WRONG implementation produces. Tests",
+    "assert we do NOT return them — a divergence that is only described in a comment",
+    "is a divergence nobody notices when it silently reappears."
+  ],
+  "nowSec": 1800000000,
+  "streamProjection": {
+    "$formula": [
+      "staking_pool/functions.fc:1-8",
+      "  contribution = muldiv(muldiv(speed, DRD, DSD), dt, tvl)      NESTED: two floors",
+      "  dt = min(now, endTime) - cursorTime,  skipped entirely when cursorTime >= now",
+      "",
+      "The rejected form fuses the two divisions into one:",
+      "  fused = floor(speed * dt * DRD / (DSD * tvl))",
+      "10^38 = 2^38 * 5^38 and DSD = 86400 = 2^7 * 3^3 * 5^2, so 10^38 is NOT divisible",
+      "by 86400 (no factor of 3). The inner muldiv therefore always discards a non-zero",
+      "remainder r, and the fused form keeps it: the gap is about (r/DSD) * (dt/tvl),",
+      "bounded by dt/tvl + 1 accumulator ulps."
+    ],
+    "cases": [
+      {
+        "name": "fused-divergence-dust-pool",
+        "$why": [
+          "The gap scales with dt/tvl, so it is widest on a low-decimal or dust-stage",
+          "pool. speed = 22 is chosen because 22 * 10^38 mod 86400 = 83200, the largest",
+          "remainder reachable at all (gcd(10^38, 86400) = 3200, so r is always a",
+          "multiple of 3200 and 86400 - 3200 = 83200 is the maximum).",
+          "",
+          "  inner = floor(22 * 10^38 / 86400)          discards 83200/86400 of a unit",
+          "  dt    = 2592000 s (30 d),  tvl = 1000",
+          "  nested = floor(inner * 2592000 / 1000) = 65999999999999999999999999999999997504",
+          "  fused  = floor(22 * 2592000 * 10^38 / (86400 * 1000))",
+          "         =                                 66000000000000000000000000000000000000",
+          "  gap    = 2496"
+        ],
+        "tvlWithMultipliers": "1000",
+        "distributedRewards": "0",
+        "deposits": [
+          {
+            "index": 0,
+            "distributionSpeedPerDay": "22",
+            "cursorTime": 1797408000,
+            "endTime": 1800086400
+          }
+        ],
+        "expected": "65999999999999999999999999999999997504",
+        "rejectedFused": "66000000000000000000000000000000000000"
+      },
+      {
+        "name": "fused-divergence-typical-pool",
+        "$why": [
+          "An ordinary pool: 100 000 reward tokens (9 dec) streamed over 30 days gives",
+          "speed = muldiv(10^14, 86400, 2592000) = 3333333333333 base units/day, against",
+          "5 000 000 staked tokens (tvl = 5*10^15) over one hour.",
+          "  nested = 2777777777777499999999999999999999",
+          "  fused  = 2777777777777500000000000000000000     gap = 1",
+          "One ulp of a 10^38 accumulator, i.e. invisible in any single payout — but it is",
+          "the number the contract PERSISTS into distributed_rewards when the deposit is",
+          "swept (functions.fc:69, :83), so a projection that returns the fused value",
+          "disagrees with chain state from that moment on."
+        ],
+        "tvlWithMultipliers": "5000000000000000",
+        "distributedRewards": "0",
+        "deposits": [
+          {
+            "index": 0,
+            "distributionSpeedPerDay": "3333333333333",
+            "cursorTime": 1799996400,
+            "endTime": 1800086400
+          }
+        ],
+        "expected": "2777777777777499999999999999999999",
+        "rejectedFused": "2777777777777500000000000000000000"
+      },
+      {
+        "name": "expired-but-unswept",
+        "$why": [
+          "endTime = now - 3600 < now: the window closed an hour ago, but the contract",
+          "only deletes deposits when a staker-triggered message runs the loop",
+          "(functions.fc:66-70), so it is still in storage and still owes its last",
+          "3600 s. Dropping it under-reports every holder's claimable balance.",
+          "  dt = endTime - cursorTime = 1799996400 - 1799992800 = 3600",
+          "  contribution = 2777777777777499999999999999999999",
+          "  + persisted 10^30"
+        ],
+        "tvlWithMultipliers": "5000000000000000",
+        "distributedRewards": "1000000000000000000000000000000",
+        "deposits": [
+          {
+            "index": 0,
+            "distributionSpeedPerDay": "3333333333333",
+            "cursorTime": 1799992800,
+            "endTime": 1799996400
+          }
+        ],
+        "expected": "2778777777777499999999999999999999"
+      },
+      {
+        "name": "not-yet-started",
+        "$why": [
+          "cursorTime = now + 600. functions.fc:64 guards `if (start_time < time_now)`,",
+          "so a future deposit is skipped whole — the accumulator does not move."
+        ],
+        "tvlWithMultipliers": "5000000000000000",
+        "distributedRewards": "1000000000000000000000000000000",
+        "deposits": [
+          {
+            "index": 0,
+            "distributionSpeedPerDay": "3333333333333",
+            "cursorTime": 1800000600,
+            "endTime": 1800086400
+          }
+        ],
+        "expected": "1000000000000000000000000000000"
+      },
+      {
+        "name": "cursor-equals-now",
+        "$why": [
+          "The guard is strict `<`, so a deposit whose cursor was advanced to this very",
+          "second contributes nothing. This is the boundary the `>=` skip has to get",
+          "right; an inclusive `>` would double-count the current second."
+        ],
+        "tvlWithMultipliers": "5000000000000000",
+        "distributedRewards": "777",
+        "deposits": [
+          {
+            "index": 0,
+            "distributionSpeedPerDay": "3333333333333",
+            "cursorTime": 1800000000,
+            "endTime": 1800086400
+          }
+        ],
+        "expected": "777"
+      },
+      {
+        "name": "zero-tvl",
+        "$why": [
+          "functions.fc:2 — the whole expression is behind `storage::tvl_with_multipliers ?`,",
+          "so with nothing staked every deposit yields 0 and the accumulator is frozen.",
+          "A naive implementation divides by zero here."
+        ],
+        "tvlWithMultipliers": "0",
+        "distributedRewards": "1000000000000000000000000000000",
+        "deposits": [
+          {
+            "index": 0,
+            "distributionSpeedPerDay": "3333333333333",
+            "cursorTime": 1799996400,
+            "endTime": 1800086400
+          }
+        ],
+        "expected": "1000000000000000000000000000000"
+      },
+      {
+        "name": "mixed-stream",
+        "$why": [
+          "All three branches at once, on top of a non-zero persisted accumulator.",
+          "  #0 expired, unswept   dt = 3600      -> 2777777777777499999999999999999999",
+          "  #1 live               dt = 1800      ->  416666666666666666666666666666666",
+          "  #2 starts in 300 s                   ->                                  0",
+          "  + persisted                                                     123456789",
+          "  = 3194444444444166666666666790123454"
+        ],
+        "tvlWithMultipliers": "5000000000000000",
+        "distributedRewards": "123456789",
+        "deposits": [
+          {
+            "index": 0,
+            "distributionSpeedPerDay": "3333333333333",
+            "cursorTime": 1799992800,
+            "endTime": 1799996400
+          },
+          {
+            "index": 1,
+            "distributionSpeedPerDay": "1000000000000",
+            "cursorTime": 1799998200,
+            "endTime": 1800003600
+          },
+          {
+            "index": 2,
+            "distributionSpeedPerDay": "9999999999999",
+            "cursorTime": 1800000300,
+            "endTime": 1800090000
+          }
+        ],
+        "expected": "3194444444444166666666666790123454"
+      }
+    ]
+  },
+  "pendingReward": {
+    "$formula": [
+      "staking_pool/functions.fc:81 (and identically :138 on the claim path)",
+      "  unclaimed + muldiv(muldiv(delta, balance, DRD), multiplier, RMD)",
+      "The DRD division happens FIRST, on the unweighted product; only the truncated",
+      "result is weighted.",
+      "",
+      "The rejected form, as the JVault web app renders it:",
+      "  scaled = Math.trunc(Number(delta * balance) * (multiplier / 1000))",
+      "  result = floorDivBig(BigInt(scaled), DRD)",
+      "which both rounds a ~130-bit integer through a float and weights BEFORE dividing."
+    ],
+    "cases": [
+      {
+        "name": "multiplier-1x",
+        "$why": [
+          "delta * balance = 65028306814601115230685398217784 * 12345678901234",
+          "  / 10^38 = 8028185.954239922...  -> floor 8028185",
+          "  * 1000 / 1000 = 8028185"
+        ],
+        "poolDistributed": "65028306814601115230685398217784",
+        "userLastDistributed": "0",
+        "userUnclaimed": "0",
+        "balance": "12345678901234",
+        "rewardMultiplierPerMille": 1000,
+        "expected": "8028185"
+      },
+      {
+        "name": "multiplier-2500-float-divergence",
+        "$why": [
+          "Same delta at 2.5x. The contract truncates to 8028185 and only then weights:",
+          "  floor(8028185 * 2500 / 1000) = floor(20070462.5) = 20070462",
+          "The frontend weights the untruncated product first, keeping the .954 that the",
+          "contract had already thrown away, and truncates a float on top:",
+          "  floor(8028185.954... * 2.5) = 20070464",
+          "A 2-base-unit over-report on entirely ordinary inputs. This one is",
+          "payout-visible, unlike the fused-division gap."
+        ],
+        "poolDistributed": "65028306814601115230685398217784",
+        "userLastDistributed": "0",
+        "userUnclaimed": "0",
+        "balance": "12345678901234",
+        "rewardMultiplierPerMille": 2500,
+        "expected": "20070462",
+        "rejectedFloat": "20070464"
+      },
+      {
+        "name": "unclaimed-carry-is-added-untouched",
+        "$why": [
+          "`unclaimed` is already-settled coins; the multiplier was applied when they",
+          "were settled and must not be applied again. 5000000 + 20070462."
+        ],
+        "poolDistributed": "65028306814601115230685398217784",
+        "userLastDistributed": "0",
+        "userUnclaimed": "5000000",
+        "balance": "12345678901234",
+        "rewardMultiplierPerMille": 2500,
+        "expected": "25070462"
+      },
+      {
+        "name": "zero-balance",
+        "$why": "muldiv(delta, 0, DRD) = 0; only the settled carry remains.",
+        "poolDistributed": "65028306814601115230685398217784",
+        "userLastDistributed": "0",
+        "userUnclaimed": "4242",
+        "balance": "0",
+        "rewardMultiplierPerMille": 2500,
+        "expected": "4242"
+      },
+      {
+        "name": "checkpoint-up-to-date",
+        "$why": "delta = 0 — the holder was settled at this exact accumulator value.",
+        "poolDistributed": "65028306814601115230685398217784",
+        "userLastDistributed": "65028306814601115230685398217784",
+        "userUnclaimed": "4242",
+        "balance": "12345678901234",
+        "rewardMultiplierPerMille": 2500,
+        "expected": "4242"
+      },
+      {
+        "name": "referral-is-flat-1x",
+        "$why": [
+          "staking_pool/main.fc:298 calls update_rewards_dict(REWARD_MULTIPLIER_DIVIDER,",
+          "invitees_balance, ...) and main.fc:281 passes the same divider to send_rewards,",
+          "so a referrer always accrues at exactly 1.0x no matter which lock periods their",
+          "invitees picked. Identical to `multiplier-1x` by construction — that identity",
+          "IS the assertion."
+        ],
+        "poolDistributed": "65028306814601115230685398217784",
+        "userLastDistributed": "0",
+        "userUnclaimed": "0",
+        "inviteesBalance": "12345678901234",
+        "expected": "8028185"
+      }
+    ]
+  },
+  "unstake": {
+    "$formula": [
+      "stake_wallet/main.fc:223 — udict_get_preveq?(32, now() - lock_period)",
+      "  matured  <=> requestedAt + lockPeriod <= now      (INCLUSIVE)",
+      "  matured  = min( sum of matured amounts, totalRequested )",
+      "  maturing = sum of the rest, summed INDEPENDENTLY",
+      "  available = staked  — jetton_balance verbatim, NOT staked - totalRequested.",
+      "    The slots are DISJOINT: main.fc:193-195 moves the amount out of",
+      "    jetton_balance into total_requested_jettons and :286-287 moves it back,",
+      "    so subtracting double-counts the queue. main.fc:216 confirms they ADD:",
+      "    jettons_to_unstake <= total_requested_jettons + force_unstake*jetton_balance"
+    ],
+    "cases": [
+      {
+        "name": "matured-cap-binds-and-maturing-survives",
+        "$why": [
+          "totalRequested (300) is below the matured sum (500) — the two live in separate",
+          "storage slots (main.fc:195, :260, :286) and a mid-flight snapshot can catch",
+          "them out of step, which is why get_free_jettons caps -- JVault's own",
+          "indexer caps it the same way.",
+          "  matured  = min(500, 300) = 300",
+          "  maturing = 400            summed on its own",
+          "The rejected complement totalRequested - matured = 300 - 300 = 0 would erase",
+          "400 base units of the user's still-locked queue from the UI."
+        ],
+        "lockPeriodSeconds": 86400,
+        "totalRequested": "300",
+        "staked": "5000",
+        "requests": [
+          {
+            "requestedAt": 1799900000,
+            "amount": "500"
+          },
+          {
+            "requestedAt": 1799996400,
+            "amount": "400"
+          }
+        ],
+        "expectedMatured": "300",
+        "expectedMaturing": "400",
+        "expectedAvailable": "5000",
+        "rejectedMaturingByComplement": "0"
+      },
+      {
+        "name": "inclusive-boundary-exactly-now",
+        "$why": [
+          "requestedAt + lockPeriod = 1799913600 + 86400 = 1800000000 = now.",
+          "get_preveq is previous-or-EQUAL, so the contract pays this out THIS second,",
+          "commission-free. The JVault web app and JVault's own indexer both use a",
+          "strict `<` and would report it as still locked."
+        ],
+        "lockPeriodSeconds": 86400,
+        "totalRequested": "1000",
+        "staked": "0",
+        "requests": [
+          {
+            "requestedAt": 1799913600,
+            "amount": "1000"
+          }
+        ],
+        "expectedMatured": "1000",
+        "expectedMaturing": "0",
+        "expectedAvailable": "0",
+        "rejectedStrictMatured": "0"
+      },
+      {
+        "name": "one-second-short",
+        "$why": "unlocksAt = 1799913601 + 86400 = 1800000001 > now. The other side of the boundary.",
+        "lockPeriodSeconds": 86400,
+        "totalRequested": "1000",
+        "staked": "0",
+        "requests": [
+          {
+            "requestedAt": 1799913601,
+            "amount": "1000"
+          }
+        ],
+        "expectedMatured": "0",
+        "expectedMaturing": "1000",
+        "expectedAvailable": "0"
+      },
+      {
+        "name": "available-is-the-free-balance-not-the-difference",
+        "$why": [
+          "staked 1000 with 1500 already queued. The tempting formula",
+          "max(0, staked - totalRequested) yields 0 and hides the whole free",
+          "balance; the buckets are disjoint (main.fc:193-195, :286-287) so the",
+          "answer is jetton_balance itself: 1000.",
+          "This is the shape the JVault web app still gets wrong in its own",
+          "per-period position panel."
+        ],
+        "lockPeriodSeconds": 86400,
+        "totalRequested": "1500",
+        "staked": "1000",
+        "requests": [
+          {
+            "requestedAt": 1799900000,
+            "amount": "1500"
+          }
+        ],
+        "expectedMatured": "1500",
+        "expectedMaturing": "0",
+        "expectedAvailable": "1000",
+        "rejectedAvailableByDifference": "0"
+      },
+      {
+        "name": "empty-queue",
+        "$why": "No requests: everything staked is available, nothing is matured or maturing.",
+        "lockPeriodSeconds": 2592000,
+        "totalRequested": "0",
+        "staked": "5000",
+        "requests": [],
+        "expectedMatured": "0",
+        "expectedMaturing": "0",
+        "expectedAvailable": "5000"
+      }
+    ]
+  },
+  "instantUnstake": {
+    "$formula": [
+      "stake_wallet/main.fc:221-242",
+      "  fromMatured = min(amount, matured)          served first, no commission",
+      "  forced      = amount - fromMatured",
+      "  commission  = muldiv(forced, unstakeCommissionBps, 10000)",
+      "  received    = fromMatured + forced - commission",
+      "  feeNano     = unstakeFeeNano for ANY positive amount — main.fc:218 requires",
+      "                `msg_value >= gas + force_unstake * unstake_fee`, and the SDK's",
+      "                instant unstake always sends force_unstake = 1, so the fee is",
+      "                owed on the CALL and not on the commission."
+    ],
+    "cases": [
+      {
+        "name": "all-from-matured",
+        "$why": [
+          "600 <= matured 1000 — nothing is forced, so no commission is charged.",
+          "The Gram fee is still owed: `unstakeInstantly` sends force_unstake = 1 and",
+          "main.fc:218 demands `gas + unstake_fee` for any such call. Quoting 0 here",
+          "under-funds the message and the wallet reverts with exit 13. (A staker in",
+          "this position wants `withdrawUnstaked`, which sends force_unstake = 0.)"
+        ],
+        "position": {
+          "staked": "5000",
+          "matured": "1000",
+          "unstakeCommissionBps": 250,
+          "unstakeFeeNano": "100000000"
+        },
+        "amount": "600",
+        "expected": {
+          "fromMatured": "600",
+          "forced": "0",
+          "commission": "0",
+          "received": "600",
+          "feeNano": "100000000"
+        }
+      },
+      {
+        "name": "spans-matured-and-forced",
+        "$why": [
+          "1500 - 1000 matured = 500 forced.",
+          "  commission = floor(500 * 250 / 10000) = floor(12.5) = 12",
+          "  received   = 1000 + 500 - 12 = 1488",
+          "The matured 1000 pays nothing — charging the whole 1500 would overstate the",
+          "cost by 25 base units here."
+        ],
+        "position": {
+          "staked": "5000",
+          "matured": "1000",
+          "unstakeCommissionBps": 250,
+          "unstakeFeeNano": "100000000"
+        },
+        "amount": "1500",
+        "expected": {
+          "fromMatured": "1000",
+          "forced": "500",
+          "commission": "12",
+          "received": "1488",
+          "feeNano": "100000000"
+        }
+      },
+      {
+        "name": "fully-forced",
+        "$why": "No matured queue. commission = floor(1500 * 250 / 10000) = floor(37.5) = 37.",
+        "position": {
+          "staked": "5000",
+          "matured": "0",
+          "unstakeCommissionBps": 250,
+          "unstakeFeeNano": "100000000"
+        },
+        "amount": "1500",
+        "expected": {
+          "fromMatured": "0",
+          "forced": "1500",
+          "commission": "37",
+          "received": "1463",
+          "feeNano": "100000000"
+        }
+      },
+      {
+        "name": "zero-commission-pool-still-needs-the-fee-attached",
+        "$why": [
+          "With 0 bps the commission is 0, so staking_pool/main.fc:362-363 never forwards",
+          "the fee to the admin — but stake_wallet/main.fc:218 still demands it in the",
+          "message value for any force=1 call. We report what must be ATTACHED; the",
+          "unspent fee returns as excess."
+        ],
+        "position": {
+          "staked": "5000",
+          "matured": "0",
+          "unstakeCommissionBps": 0,
+          "unstakeFeeNano": "100000000"
+        },
+        "amount": "1000",
+        "expected": {
+          "fromMatured": "0",
+          "forced": "1000",
+          "commission": "0",
+          "received": "1000",
+          "feeNano": "100000000"
+        }
+      },
+      {
+        "name": "zero-amount",
+        "$why": "Degenerate input: no fee, no commission, no dust.",
+        "position": {
+          "staked": "5000",
+          "matured": "1000",
+          "unstakeCommissionBps": 250,
+          "unstakeFeeNano": "100000000"
+        },
+        "amount": "0",
+        "expected": {
+          "fromMatured": "0",
+          "forced": "0",
+          "commission": "0",
+          "received": "0",
+          "feeNano": "0"
+        }
+      }
+    ]
+  },
+  "deposit": {
+    "$formula": [
+      "staking_pool/main.fc:72-77, IN THIS ORDER",
+      "  commission = muldiv(amount, depositCommissionBps, 10000)",
+      "  amount               <  minDeposit  -> exit 41   RAW, before commission",
+      "  amount - commission  >  maxDeposit  -> exit 42   CREDITED, after commission",
+      "  curTvl + credited    >  tvlLimit    -> exit 44   CREDITED, after commission"
+    ],
+    "pool": {
+      "inited": true,
+      "minDeposit": "1000",
+      "maxDeposit": "10000",
+      "lockPeriods": [
+        {
+          "days": 30,
+          "seconds": 2592000,
+          "curTvl": "90000",
+          "tvlLimit": "100000",
+          "rewardMultiplierPerMille": 1000,
+          "rewardMultiplier": 1,
+          "depositCommissionBps": 500,
+          "unstakeCommissionBps": 250,
+          "minterAddress": "EQAYS3AO2NaFr5-wl1CU8QMiCxrP0OEXYn82iqnuST9FKo9I"
+        },
+        {
+          "days": 90,
+          "seconds": 7776000,
+          "curTvl": "95000",
+          "tvlLimit": "100000",
+          "rewardMultiplierPerMille": 2500,
+          "rewardMultiplier": 2.5,
+          "depositCommissionBps": 500,
+          "unstakeCommissionBps": 500,
+          "minterAddress": "EQAYS3AO2NaFr5-wl1CU8QMiCxrP0OEXYn82iqnuST9FKo9I"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "name": "exactly-min-passes-even-though-credited-is-below-min",
+        "$why": [
+          "amount 1000 = minDeposit, commission floor(1000*500/10000) = 50, credited 950.",
+          "main.fc:73 compares the RAW amount, so this is accepted despite crediting less",
+          "than the minimum. Checking the credited amount instead would reject a deposit",
+          "the chain takes."
+        ],
+        "lockPeriodDays": 30,
+        "amount": "1000",
+        "expected": {
+          "ok": true,
+          "commission": "50",
+          "credited": "950"
+        }
+      },
+      {
+        "name": "one-below-min",
+        "$why": "999 < 1000 -> exit 41. Nothing about the commission enters this comparison.",
+        "lockPeriodDays": 30,
+        "amount": "999",
+        "expected": {
+          "ok": false,
+          "reason": "below-min-deposit"
+        }
+      },
+      {
+        "name": "exactly-max-after-commission",
+        "$why": [
+          "amount 10526 > maxDeposit 10000, yet it is ACCEPTED: commission is",
+          "floor(10526*500/10000) = floor(526.3) = 526 and credited = 10000 = maxDeposit.",
+          "main.fc:74 compares the credited amount. The per-period cap also lands exactly:",
+          "90000 + 10000 = 100000 = tvlLimit, and :77 is `<=`."
+        ],
+        "lockPeriodDays": 30,
+        "amount": "10526",
+        "expected": {
+          "ok": true,
+          "commission": "526",
+          "credited": "10000"
+        }
+      },
+      {
+        "name": "one-above-max-after-commission",
+        "$why": [
+          "amount 10527, commission floor(526.35) = 526, credited 10001 > 10000 -> exit 42.",
+          "This amount would ALSO break the tvl limit (90000 + 10001), but the max check",
+          "runs first, so the reported reason must be above-max-deposit, not tvl-limit."
+        ],
+        "lockPeriodDays": 30,
+        "amount": "10527",
+        "expected": {
+          "ok": false,
+          "reason": "above-max-deposit"
+        }
+      },
+      {
+        "name": "exactly-the-tvl-limit",
+        "$why": [
+          "90-day period, curTvl 95000, headroom 5000. amount 5263 -> commission",
+          "floor(263.15) = 263 -> credited 5000 -> 95000 + 5000 = 100000 <= tvlLimit.",
+          "Accepted: :77 is `<=`, not `<`."
+        ],
+        "lockPeriodDays": 90,
+        "amount": "5263",
+        "expected": {
+          "ok": true,
+          "commission": "263",
+          "credited": "5000"
+        }
+      },
+      {
+        "name": "one-above-the-tvl-limit",
+        "$why": [
+          "amount 5264 -> commission floor(263.2) = 263 -> credited 5001 -> 100001 > 100000.",
+          "credited 5001 is comfortably under maxDeposit, so this is the one case where",
+          "exit 44 is genuinely the first guard to fire."
+        ],
+        "lockPeriodDays": 90,
+        "amount": "5264",
+        "expected": {
+          "ok": false,
+          "reason": "tvl-limit"
+        }
+      },
+      {
+        "name": "unknown-lock-period",
+        "$why": "60 days is not a key of lock_periods -> main.fc:64, exit 47.",
+        "lockPeriodDays": 60,
+        "amount": "5000",
+        "expected": {
+          "ok": false,
+          "reason": "invalid-lock-period"
+        }
+      },
+      {
+        "name": "pool-not-inited",
+        "$why": [
+          "main.fc:49 throws NOT_INITED before any amount is looked at, so an",
+          "uninitialised pool must report pool-not-inited even for an amount that would",
+          "otherwise be perfect."
+        ],
+        "poolOverride": {
+          "inited": false
+        },
+        "lockPeriodDays": 30,
+        "amount": "5000",
+        "expected": {
+          "ok": false,
+          "reason": "pool-not-inited"
+        }
+      }
+    ]
+  }
+}

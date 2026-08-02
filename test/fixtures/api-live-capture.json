@@ -1,0 +1,424 @@
+{
+  "$README": [
+    "REAL responses captured from JVault's public API v1 service,",
+    "run against the live production database on 2026-08-01 at SCHEMA_REV 3.",
+    "",
+    "This file exists because the endpoint and this package's decoder were built",
+    "in parallel and drifted: the view emits 'reward_streams', the decoder read",
+    "'streams', and every unit test passed because both sides had been written",
+    "against the same prose. A hand-authored fixture cannot catch that. Only a",
+    "byte-for-byte capture of what the server actually returns can.",
+    "",
+    "EDITED BY HAND at SCHEMA_REV 4, not re-captured. The retired",
+    "start_time_is_original key was deleted from every row, and the start_time",
+    "of all five was replaced with the original the backend now establishes --",
+    "these rows are exactly the ones the SCHEMA_REV 4 change fixes, so the",
+    "captured values were the wrong ones. Each total_rewards was recomputed as",
+    "distribution_speed_per_day * (end_time - start_time) // 86400 from the row's",
+    "own published figures; ids 5 and 6 had null and now carry a value.",
+    "remaining_rewards, last_processed_at and indicative are untouched -- the",
+    "change does not affect them. The headers are the captured ones, so ETag and",
+    "Content-Length describe the pre-edit body; nothing asserts on either value.",
+    "",
+    "The reward-streams half is NOT from the highest-TVL pool: the capture script",
+    "scores pools on decoder coverage (a published pool_reward_wallet, distinct",
+    "minters, row count) -- do not hand-pick. This is the VWS pool, one of the",
+    "three whose starts were previously unrecoverable and which now establish",
+    "100% of their live deposits.",
+    "",
+    "Regenerate when the wire schema changes (JVault bumps SCHEMA_REV on the",
+    "service in the same commit) -- see test/fixtures/README-api-capture.md."
+  ],
+  "capturedAt": "2026-08-02",
+  "pools": {
+    "request": "GET /api/v1/staking/pools?limit=3&sort=-tvl",
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ETag": "\"cd2ae416b43d485a703d4d202d612e21\"",
+      "Cache-Control": "public, max-age=30, stale-while-revalidate=30",
+      "Vary": "Accept-Encoding",
+      "Age": "0",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "ETag",
+      "X-Frame-Options": "SAMEORIGIN",
+      "Content-Length": "5621",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "Cross-Origin-Opener-Policy": "same-origin"
+    },
+    "body": {
+      "generated_at": 1785624324,
+      "count": 3,
+      "total": 156,
+      "limit": 3,
+      "offset": 0,
+      "pools": [
+        {
+          "address": "EQDaC-uD4Q0GkTnG9lXqPb5HKgyUhlzcQVJOHJDnDyVNUdik",
+          "name": "STORM",
+          "pool_id": 51,
+          "factory_address": "EQAYS3AO2NaFr5-wl1CU8QMiCxrP0OEXYn82iqnuST9FKo9I",
+          "url": "https://jvault.xyz/staking/v2/stake/STORM",
+          "image_url": "https://jvault.xyz/media/staking_v2/images/mainnet_STORM.webp",
+          "creator_address": "EQAPwadk2VmdicL7laIPkYKVrhf_U5Si7zyqxeXU4lSgX2-4",
+          "indexed_at": 1729028508,
+          "contract_version": 8,
+          "is_inited": true,
+          "is_listed": true,
+          "is_featured": true,
+          "has_active_rewards": true,
+          "has_whitelist": false,
+          "chain_state_as_of": 1785622329,
+          "staked_jetton": {
+            "minter_address": "EQBsosmcZrD6FHijA7qWGLw5wo_aH8UN435hi935jJ_STORM",
+            "symbol": "STORM",
+            "name": "STORM",
+            "decimals": 9,
+            "image_url": "https://jvault.xyz/static/images/jettons/STORM__STORM.webp"
+          },
+          "min_deposit": "0",
+          "max_deposit": null,
+          "tvl": "128724764076349581",
+          "tvl_weighted": "129773020667801786",
+          "rewards_commission_bp": 100,
+          "lock_periods": [
+            {
+              "lock_period": 2592000,
+              "reward_multiplier_x1000": 1000,
+              "deposit_commission_bp": 0,
+              "instant_unstake_commission_bp": 1000,
+              "st_jetton_minter": "EQDeU8vvc_d4-BDpMuEfrPK5gOEvWNBiAAE_qITcXwPLCfjN",
+              "tvl": "150936990671896315",
+              "tvl_limit": null,
+              "tvl_available": null
+            }
+          ],
+          "reward_jettons": [
+            {
+              "minter_address": "EQBsosmcZrD6FHijA7qWGLw5wo_aH8UN435hi935jJ_STORM",
+              "symbol": "STORM",
+              "name": "STORM",
+              "decimals": 9,
+              "image_url": "https://jvault.xyz/static/images/jettons/STORM__STORM.webp",
+              "pool_reward_wallet": "EQBHNDC01MHD4U-3FIHktw6QISBkXgGpjQkFoOhkgVpeldQ5",
+              "active_streams": 7,
+              "live_streams": 7,
+              "daily_distribution": "25160763706261"
+            }
+          ],
+          "indicative": {
+            "as_of": 1785622329,
+            "prices_as_of": 1785624249,
+            "staked_jetton_price_ton": 0.0032861724565523623,
+            "ton_price_usd": 1.3938227473607068,
+            "tvl_ton": 423014.0,
+            "tvl_usd": 589606.535652042,
+            "daily_distribution_ton": 82.68,
+            "base_apr_bp": 708,
+            "apr_bp_by_lock_period": {
+              "2592000": 708
+            }
+          }
+        },
+        {
+          "address": "EQCI0txYFL8B7xsvtaDdXgpHuOzcD631FWbHq9TC3XkapasY",
+          "name": "EVAA",
+          "pool_id": 187,
+          "factory_address": "EQAYS3AO2NaFr5-wl1CU8QMiCxrP0OEXYn82iqnuST9FKo9I",
+          "url": "https://jvault.xyz/staking/v2/stake/EVAA",
+          "image_url": null,
+          "creator_address": "EQDN5CpSs8HT2GO4IymOXPS5zTDzHtY-s8VTuUVAsCTwWMEJ",
+          "indexed_at": 1759425985,
+          "contract_version": 11,
+          "is_inited": true,
+          "is_listed": true,
+          "is_featured": true,
+          "has_active_rewards": true,
+          "has_whitelist": false,
+          "chain_state_as_of": 1785622587,
+          "staked_jetton": {
+            "minter_address": "EQBKMfjX_a_dsOLm-juxyVZytFP7_KKnzGv6J01kGc72gVBp",
+            "symbol": "EVAA",
+            "name": "EVAA Protocol",
+            "decimals": 9,
+            "image_url": "https://jvault.xyz/static/images/jettons/EVAA_72gVBp.webp"
+          },
+          "min_deposit": "0",
+          "max_deposit": null,
+          "tvl": "82738533835838",
+          "tvl_weighted": "82738533835834",
+          "rewards_commission_bp": 25,
+          "lock_periods": [
+            {
+              "lock_period": 604800,
+              "reward_multiplier_x1000": 1000,
+              "deposit_commission_bp": 0,
+              "instant_unstake_commission_bp": 1000,
+              "st_jetton_minter": "EQBWLgtyE2EwReQAu0cjt9GRWOOwJBOTSzx37yzmRShAbayx",
+              "tvl": "86416189049363",
+              "tvl_limit": null,
+              "tvl_available": null
+            }
+          ],
+          "reward_jettons": [
+            {
+              "minter_address": "EQBKMfjX_a_dsOLm-juxyVZytFP7_KKnzGv6J01kGc72gVBp",
+              "symbol": "EVAA",
+              "name": "EVAA Protocol",
+              "decimals": 9,
+              "image_url": "https://jvault.xyz/static/images/jettons/EVAA_72gVBp.webp",
+              "pool_reward_wallet": "EQBvGmD3BFlmTAmYQS7hLxfFfNUfvLesMW9FfkB1K5-BYc_l",
+              "active_streams": 1,
+              "live_streams": 1,
+              "daily_distribution": "2256809338"
+            }
+          ],
+          "indicative": {
+            "as_of": 1785622587,
+            "prices_as_of": 1785624006,
+            "staked_jetton_price_ton": 0.6072442661166739,
+            "ton_price_usd": 1.3938227473607068,
+            "tvl_ton": 50356.0,
+            "tvl_usd": 70187.33826609574,
+            "daily_distribution_ton": 1.37,
+            "base_apr_bp": 99,
+            "apr_bp_by_lock_period": {
+              "604800": 99
+            }
+          }
+        },
+        {
+          "address": "EQCduMKhCEu7BuqZzx2W1vY5HtdrXynVkLRmlv61yy5hS1yR",
+          "name": "LUCKY-BANK",
+          "pool_id": 204,
+          "factory_address": "EQAYS3AO2NaFr5-wl1CU8QMiCxrP0OEXYn82iqnuST9FKo9I",
+          "url": "https://jvault.xyz/staking/v2/stake/LUCKY-BANK",
+          "image_url": "https://jvault.xyz/media/staking_v2/images/mainnet_LUCKY-BANK.webp",
+          "creator_address": "EQDAbl_dzsUjGUELoyjMhI0zzW-z_51Nu4qXiq7SHh_84a0k",
+          "indexed_at": 1764864884,
+          "contract_version": 12,
+          "is_inited": true,
+          "is_listed": true,
+          "is_featured": false,
+          "has_active_rewards": true,
+          "has_whitelist": false,
+          "chain_state_as_of": 1785623138,
+          "staked_jetton": {
+            "minter_address": "EQB1399hPqWDdupmVw43dKBEgYgsEtoliVGsfpchiHC-BANK",
+            "symbol": "BANK",
+            "name": "Lucky Bank",
+            "decimals": 6,
+            "image_url": "https://jvault.xyz/static/images/jettons/BANK_C-BANK.webp"
+          },
+          "min_deposit": "1000000",
+          "max_deposit": null,
+          "tvl": "32141227825",
+          "tvl_weighted": "32141227825",
+          "rewards_commission_bp": 200,
+          "lock_periods": [
+            {
+              "lock_period": 86400,
+              "reward_multiplier_x1000": 1000,
+              "deposit_commission_bp": 0,
+              "instant_unstake_commission_bp": 0,
+              "st_jetton_minter": "EQDOknlpFpkqecy03Mt1fz-rxV8bQdIcy9GcD-SQnls7HE7C",
+              "tvl": "32141227825",
+              "tvl_limit": null,
+              "tvl_available": null
+            }
+          ],
+          "reward_jettons": [
+            {
+              "minter_address": "EQB1399hPqWDdupmVw43dKBEgYgsEtoliVGsfpchiHC-BANK",
+              "symbol": "BANK",
+              "name": "Lucky Bank",
+              "decimals": 6,
+              "image_url": "https://jvault.xyz/static/images/jettons/BANK_C-BANK.webp",
+              "pool_reward_wallet": "EQBH5pO_RtuLA4fvGQaPKUNBkzkmiWfyNBBliWAQwYMaS04W",
+              "active_streams": 7,
+              "live_streams": 7,
+              "daily_distribution": "1521848"
+            },
+            {
+              "minter_address": "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs",
+              "symbol": "USD\u20ae",
+              "name": "Tether USD",
+              "decimals": 6,
+              "image_url": "https://jvault.xyz/static/images/jettons/USD\u20ae_Id_sDs.webp",
+              "pool_reward_wallet": "EQBKZXFMaN2zLZSXoUaotSwYb5jHJSaA956kf8V3jtatNc1h",
+              "active_streams": 0,
+              "live_streams": 0,
+              "daily_distribution": "0"
+            }
+          ],
+          "indicative": {
+            "as_of": 1785623138,
+            "prices_as_of": 1785623995,
+            "staked_jetton_price_ton": 1.3496680047115883,
+            "ton_price_usd": 1.3938227473607068,
+            "tvl_ton": 43379.0,
+            "tvl_usd": 60462.6369577601,
+            "daily_distribution_ton": 2.05,
+            "base_apr_bp": 172,
+            "apr_bp_by_lock_period": {
+              "86400": 172
+            }
+          }
+        }
+      ]
+    }
+  },
+  "rewardStreams": {
+    "request": "GET /api/v1/staking/pools/EQAoRRSI5xppnJLk-yxNsK0An_FNBtgYAOMthWy_fka7PRdb/reward-streams",
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "ETag": "\"39acf01a629cbb8b1f808ba460a2827e\"",
+      "Cache-Control": "public, max-age=15, stale-while-revalidate=15",
+      "Vary": "Accept-Encoding",
+      "Age": "0",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "ETag",
+      "X-Frame-Options": "SAMEORIGIN",
+      "Content-Length": "3857",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "Cross-Origin-Opener-Policy": "same-origin"
+    },
+    "body": {
+      "generated_at": 1785624325,
+      "status": "live",
+      "count": 5,
+      "rewards_commission_bp": 200,
+      "pool": {
+        "address": "EQAoRRSI5xppnJLk-yxNsK0An_FNBtgYAOMthWy_fka7PRdb",
+        "name": "VWS",
+        "rewards_commission_bp": 200,
+        "chain_state_as_of": 1785623076
+      },
+      "reward_streams": [
+        {
+          "id": 2,
+          "reward_jetton": {
+            "minter_address": "EQBfX9KO5yIFprHWPpJp3OsX-6cjLjEJF-h5uIQE3eLJY8_h",
+            "symbol": "Virtuals Worlds",
+            "name": "VWS",
+            "decimals": 18,
+            "image_url": "https://jvault.xyz/static/images/jettons/Virtuals Worlds_LJY8_h.webp",
+            "pool_reward_wallet": "EQDqwH05TbwLhQVc48673y1xOCXl0PnAGY1FlIlDRmLmwhqY"
+          },
+          "status": "active",
+          "start_time": 1772844660,
+          "end_time": 1835999460,
+          "last_processed_at": 1778797862,
+          "distribution_speed_per_day": "136806703528472901877551",
+          "total_rewards": "100000000000000004901578216",
+          "remaining_rewards": "79764538879071745091705845",
+          "indicative": {
+            "as_of": 1785624003,
+            "reward_jetton_price_ton": 1.8894621260591774e-08,
+            "daily_distribution_ton": 0.0025849108490805595,
+            "remaining_rewards_ton": 1.507120752145808
+          }
+        },
+        {
+          "id": 3,
+          "reward_jetton": {
+            "minter_address": "EQBfX9KO5yIFprHWPpJp3OsX-6cjLjEJF-h5uIQE3eLJY8_h",
+            "symbol": "Virtuals Worlds",
+            "name": "VWS",
+            "decimals": 18,
+            "image_url": "https://jvault.xyz/static/images/jettons/Virtuals Worlds_LJY8_h.webp",
+            "pool_reward_wallet": "EQDqwH05TbwLhQVc48673y1xOCXl0PnAGY1FlIlDRmLmwhqY"
+          },
+          "status": "active",
+          "start_time": 1772842035,
+          "end_time": 1835999880,
+          "last_processed_at": 1778797862,
+          "distribution_speed_per_day": "136800107730084844147174",
+          "total_rewards": "100000000000000004901578387",
+          "remaining_rewards": "79761358228736275706046202",
+          "indicative": {
+            "as_of": 1785624003,
+            "reward_jetton_price_ton": 1.8894621260591774e-08,
+            "daily_distribution_ton": 0.002584786223968106,
+            "remaining_rewards_ton": 1.507060654962357
+          }
+        },
+        {
+          "id": 4,
+          "reward_jetton": {
+            "minter_address": "EQBfX9KO5yIFprHWPpJp3OsX-6cjLjEJF-h5uIQE3eLJY8_h",
+            "symbol": "Virtuals Worlds",
+            "name": "VWS",
+            "decimals": 18,
+            "image_url": "https://jvault.xyz/static/images/jettons/Virtuals Worlds_LJY8_h.webp",
+            "pool_reward_wallet": "EQDqwH05TbwLhQVc48673y1xOCXl0PnAGY1FlIlDRmLmwhqY"
+          },
+          "status": "active",
+          "start_time": 1772842356,
+          "end_time": 1836000420,
+          "last_processed_at": 1778797862,
+          "distribution_speed_per_day": "1285916553743635902567320",
+          "total_rewards": "939999999999999952859312047",
+          "remaining_rewards": "749762204553958424457662687",
+          "indicative": {
+            "as_of": 1785624003,
+            "reward_jetton_price_ton": 1.8894621260591774e-08,
+            "daily_distribution_ton": 0.02429690625571141,
+            "remaining_rewards_ton": 14.166472890553381
+          }
+        },
+        {
+          "id": 5,
+          "reward_jetton": {
+            "minter_address": "EQBfX9KO5yIFprHWPpJp3OsX-6cjLjEJF-h5uIQE3eLJY8_h",
+            "symbol": "Virtuals Worlds",
+            "name": "VWS",
+            "decimals": 18,
+            "image_url": "https://jvault.xyz/static/images/jettons/Virtuals Worlds_LJY8_h.webp",
+            "pool_reward_wallet": "EQDqwH05TbwLhQVc48673y1xOCXl0PnAGY1FlIlDRmLmwhqY"
+          },
+          "status": "active",
+          "start_time": 1772843368,
+          "end_time": 1804378860,
+          "last_processed_at": 1778797862,
+          "distribution_speed_per_day": "2549630112002057817665050",
+          "total_rewards": "930599999999999980237426423",
+          "remaining_rewards": "553438971905052238581282390",
+          "indicative": {
+            "as_of": 1785624003,
+            "reward_jetton_price_ton": 1.8894621260591774e-08,
+            "daily_distribution_ton": 0.04817429532087907,
+            "remaining_rewards_ton": 10.457019764997252
+          }
+        },
+        {
+          "id": 6,
+          "reward_jetton": {
+            "minter_address": "EQBfX9KO5yIFprHWPpJp3OsX-6cjLjEJF-h5uIQE3eLJY8_h",
+            "symbol": "Virtuals Worlds",
+            "name": "VWS",
+            "decimals": 18,
+            "image_url": "https://jvault.xyz/static/images/jettons/Virtuals Worlds_LJY8_h.webp",
+            "pool_reward_wallet": "EQDqwH05TbwLhQVc48673y1xOCXl0PnAGY1FlIlDRmLmwhqY"
+          },
+          "status": "active",
+          "start_time": 1772844176,
+          "end_time": 1836002220,
+          "last_processed_at": 1778797862,
+          "distribution_speed_per_day": "12603272134266855301062152",
+          "total_rewards": "9212939999999999477385609291",
+          "remaining_rewards": "7348684261996777064086834281",
+          "indicative": {
+            "as_of": 1785624003,
+            "reward_jetton_price_ton": 1.8894621260591774e-08,
+            "daily_distribution_ton": 0.23813405362114237,
+            "remaining_rewards_ton": 138.85060589410048
+          }
+        }
+      ]
+    }
+  }
+}

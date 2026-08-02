@@ -1,0 +1,98 @@
+{
+  "_comment": [
+    "GET /api/v1/staking/pools/{address}/reward-streams?status=all — the wire",
+    "shape emitted by JVault's public API v1 stream serializer, wrapped in the",
+    "documented envelope. Same pool as pools[0] of api-pools.json.",
+    "start_time is ALWAYS the creator's intended start — the value their",
+    "ADD_REWARDS message carried — never the contract's own copy of it, which",
+    "is overwritten with now() once the stream runs (functions.fc:72) and is",
+    "published as last_processed_at instead.",
+    "streams[2] is the rare admission the endpoint exists to be able to make:",
+    "start_time is null because JVault could not establish the original, so",
+    "total_rewards — a function of it — is null too. remaining_rewards and",
+    "last_processed_at stay exact. Its reward jetton also carries a null",
+    "pool_reward_wallet, so it can only be joined to chain data by minter.",
+    "Deposit ids restart at 0 per reward jetton — they are inner-dict keys."
+  ],
+  "generated_at": 1900000100,
+  "pool": {
+    "address": "EQAsxaTq_7JGBs-aDDEE73NhWjbma6WNdPCSEC8OLSWJzy_U",
+    "name": "JVAULT LP"
+  },
+  "status": "live",
+  "count": 3,
+  "streams": [
+    {
+      "id": 0,
+      "reward_jetton": {
+        "minter_address": "EQBH-lTgGoe6x-wBoZGbOSBdVjfImvLEA2bueS_JR3GBsqFb",
+        "symbol": "TAU",
+        "name": "Taurus",
+        "decimals": 6,
+        "image_url": "https://jvault.xyz/media/tau.webp",
+        "pool_reward_wallet": "EQDWrnIXmUvHhI_btyFbsasN82q9JYvEOGZE1u2yk9gpI1E6"
+      },
+      "status": "active",
+      "start_time": 1899000000,
+      "end_time": 1901592000,
+      "last_processed_at": 1900000000,
+      "distribution_speed_per_day": "86400000000",
+      "total_rewards": "2592000000000",
+      "remaining_rewards": "1592000000000",
+      "indicative": {
+        "as_of": 1900000050,
+        "reward_jetton_price_ton": 0.05,
+        "daily_distribution_ton": 4320.0,
+        "remaining_rewards_ton": 79600.0
+      }
+    },
+    {
+      "id": 1,
+      "reward_jetton": {
+        "minter_address": "EQBH-lTgGoe6x-wBoZGbOSBdVjfImvLEA2bueS_JR3GBsqFb",
+        "symbol": "TAU",
+        "name": "Taurus",
+        "decimals": 6,
+        "image_url": "https://jvault.xyz/media/tau.webp",
+        "pool_reward_wallet": "EQDWrnIXmUvHhI_btyFbsasN82q9JYvEOGZE1u2yk9gpI1E6"
+      },
+      "status": "scheduled",
+      "start_time": 1902000000,
+      "end_time": 1904592000,
+      "last_processed_at": 1902000000,
+      "distribution_speed_per_day": "43200000000",
+      "total_rewards": "1296000000000",
+      "remaining_rewards": "1296000000000",
+      "indicative": {
+        "as_of": 1900000050,
+        "reward_jetton_price_ton": 0.05,
+        "daily_distribution_ton": 2160.0,
+        "remaining_rewards_ton": 64800.0
+      }
+    },
+    {
+      "id": 0,
+      "reward_jetton": {
+        "minter_address": "EQBIzvHeNGl1CCALgCa_iC-OiK_4lFhs_TBKtRNjP6fi0024",
+        "symbol": "AIC",
+        "name": "AI Coin",
+        "decimals": 9,
+        "image_url": null,
+        "pool_reward_wallet": null
+      },
+      "status": "active",
+      "start_time": null,
+      "end_time": 1902000000,
+      "last_processed_at": 1899500000,
+      "distribution_speed_per_day": "500000000000",
+      "total_rewards": null,
+      "remaining_rewards": "11574074074074",
+      "indicative": {
+        "as_of": 1900000050,
+        "reward_jetton_price_ton": 0.002,
+        "daily_distribution_ton": 1.0,
+        "remaining_rewards_ton": 23.148148148148
+      }
+    }
+  ]
+}

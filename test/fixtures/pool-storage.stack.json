@@ -1,0 +1,343 @@
+{
+  "capturedAt": "2026-07-31T19:16:30Z",
+  "network": "mainnet",
+  "baseUrl": "https://toncenter.com/api/v3",
+  "notes": [
+    "get_storage_data on three real mainnet StakingPool v2 contracts.",
+    "The 19-tuple layout is staking-v2/src/contracts/staking_pool/get_methods.fc:43-65 (github.com/JVault-app/staking-v2).",
+    "WHITELIST: no mainnet pool has one. JVault's own directory reports an empty whitelist for every live pool (checked 2026-07-31), so slot 14 is null on every live pool and a non-empty-whitelist fixture cannot be captured from mainnet."
+  ],
+  "calls": [
+    {
+      "label": "pool/multi-stream",
+      "why": "7 reward jettons / 6 live reward deposits; one reward jetton has an EMPTY deposits dict, which is the null-inner-dict edge case.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQBuoYNW8oszPQoi16HHRVkYe9OLmHm7Z85xZUVqIpB8hE68",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 3152,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "-0x1"
+            },
+            {
+              "type": "num",
+              "value": "0xef"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4ADCW4B2xrQtfP2EuoSniBkQWNZ+hwi7E/m0VU9ySfopVBqtx60"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AQLmlVXFTu4M4CXugDJ0LyH9g5Fo9gXc9ZL5wbNXOGrvBOvmMs"
+            },
+            {
+              "type": "cell",
+              "value": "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"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AVVk2Mspet1eEixelE7vCWJq/bK7vb7aTmFH1uLnQKK5C0eBfh"
+            },
+            {
+              "type": "num",
+              "value": "0x2d9f73f5e200"
+            },
+            {
+              "type": "num",
+              "value": "0x2d9f73f5e200"
+            },
+            {
+              "type": "num",
+              "value": "0x746a528800"
+            },
+            {
+              "type": "num",
+              "value": "0x2d79883d2000"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckECEwEAAmkAAgWBcAIBAgIBIAMEAgEgCgsCASAFBgGDv54VnjcsCQbo5yPQANkgrkTvw+WMvqm4mI9OF7YiytUvAAAAAAAAAAAAAAAAAAAAAW9T+5LdOW5krcPPZiDjz0jACQGCv08U9xoJODZP1pxHTxlOCvfNE0P5XxcFNwBqKelzZaYEAAAAAAAAAAAAAAAAAAAAA8BhRQ80cQQ8tDMfvGed++UHAYK/ZDrf8FIKIm9FBSX4ARUAWSI1VKACGQefdggYBbcvpYgAAAAAAAAAAAAAAAAAAAACrZZTmi0eVP/D5RQGT28X5wgAH9AwOng4BDQDU2Keq1a88IQAH9AwSk9Zk6JrU2Keq1o708QAH9AwMgBXP5m7U2Keq1qPUsQBg7+pErT9XbevsPFUXZ4j2sbK5i3Acg3ESJd5BkxTsSaTyQAAAAAAAAAAAAAAAAAAAAEhiOGzCHQ1mRisNad3b7C6wAwCASANDgAf0DAnaXZ3+XtTYp6rWTNGxAGCv0P2us1SOTVZZS7dIrmwCwumgzXdYQbQO+IjJnYMRoRkAAAAAAAAAAAAAAAAAAAABTXpGgISlHuwEOycgjSnwFsPAgJzEBEAH9AwOfzZh/DDU2Keq1gECgQAgb5LX+HxEkIwgF7gB5MaBiucBrsXV4/+M6U0DSmEr0lWAAAAAAAAAAAAAAAAAAAAAFIyFc6Tzp5cAHOf9X/TRY6oAYG+Sjk0Uwy8OjDXuRkE73L92mBaUicq3NXmQ3NGxBDZSEAAAAAAAAAAAAAAAAAAAAAeAwooeaOIIeWhmP3jPO/d+BIAH9AwHTwcAhoDU2Keq1a88ISiW11W"
+            },
+            {
+              "type": "num",
+              "value": "0x7"
+            },
+            {
+              "type": "num",
+              "value": "0x6"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEARQAAhaAAAqMAYyvJfnFAD////////////////////wPoAMgAyIAMt1/H2HF5DK8TxmqNWHdxW4BJ/eFwvbh9oSWVEf7eWPC4TL3s"
+            },
+            {
+              "type": "list",
+              "value": []
+            },
+            {
+              "type": "num",
+              "value": "0x11e1a300"
+            },
+            {
+              "type": "num",
+              "value": "0x8e7b4e390"
+            },
+            {
+              "type": "num",
+              "value": "0xc8"
+            },
+            {
+              "type": "num",
+              "value": "0xf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "pool/single-jetton-many-streams",
+      "why": "1 reward jetton with 7 deposits — the other shape (deep inner dict, shallow outer).",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQDaC-uD4Q0GkTnG9lXqPb5HKgyUhlzcQVJOHJDnDyVNUdik",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 3152,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "-0x1"
+            },
+            {
+              "type": "num",
+              "value": "0x33"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4ADCW4B2xrQtfP2EuoSniBkQWNZ+hwi7E/m0VU9ySfopVBqtx60"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AB+DTsmyszsThfcrRB8jBStcL/6nKUXeeVWLy6nEqUC/BFtKTO"
+            },
+            {
+              "type": "cell",
+              "value": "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"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AI5oYWmpg4fCn24pA8luHSBCQMi8A1MaEgtB0MkCtL0rCKopCX"
+            },
+            {
+              "type": "num",
+              "value": "0x1c945c586617f62"
+            },
+            {
+              "type": "num",
+              "value": "0x1ccff27c825d78f"
+            },
+            {
+              "type": "num",
+              "value": "0x0"
+            },
+            {
+              "type": "num",
+              "value": "0xffffffffffffffffffffffffffffff"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBDgEA4AABhaFwARzQwtNTBw+FPtxSB5LcOkCEgZF4BqY0JBaDoZIFaXpUAAAAAAAAAAAAAAAAAAAAAHR/Ic7UHGxtS4/wIeS7zYMBAgmcAAAAWAIDAgEgBAUAH9sB5bg7K561NlvttTrWUEACAVgGBwIBIAgJAB0YCbng/7G5qbLfbam3DoIAHRgGtBiSe6mpst9tqbxUggIBIAoLAgEgDA0AHRgGqDurXSGpst9tqcGaggAdGBCPQs6T2amy322pxuCCAB0YCz+pae+FqbLfbanMJoIAHRgPsOSatjmpst9tqdFsgssKbKM="
+            },
+            {
+              "type": "num",
+              "value": "0x1"
+            },
+            {
+              "type": "num",
+              "value": "0x7"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEARwAAiaAAJ40AgCGC+4LoLZ0P////////////////////A+gAAAPogBvKeX3ufu8fAh0mXCP1nlcwHCXrGgxAACf1EJuL4HlhMCKyrD8="
+            },
+            {
+              "type": "list",
+              "value": []
+            },
+            {
+              "type": "num",
+              "value": "0x8f0d180"
+            },
+            {
+              "type": "num",
+              "value": "0x1868d9dc4c1f1"
+            },
+            {
+              "type": "num",
+              "value": "0x64"
+            },
+            {
+              "type": "num",
+              "value": "0x8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "pool/uninited",
+      "why": "Deployed but never inited (init? = 0, empty dicts) — the degenerate pool.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQBQBgjJJfnfshWaDrIznO4DM8nPhBzVXS0BpdvnNzqYH-Qw",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 3139,
+          "exit_code": 0,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x0"
+            },
+            {
+              "type": "num",
+              "value": "0xc0"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4ADCW4B2xrQtfP2EuoSniBkQWNZ+hwi7E/m0VU9ySfopVBqtx60"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4ATypX/59YC+hf5DVY2G0DRkfkVPKaALi3R8uJR3a5ayzBd7GCp"
+            },
+            {
+              "type": "cell",
+              "value": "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"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBAQEAJAAAQ4AZM8AfwFkup08BrGXa08rmPINJg47detFppR8ZYe3ghpDxgHiF"
+            },
+            {
+              "type": "num",
+              "value": "0x0"
+            },
+            {
+              "type": "num",
+              "value": "0x0"
+            },
+            {
+              "type": "num",
+              "value": "0x0"
+            },
+            {
+              "type": "num",
+              "value": "0xffffffffffffffffffffffffffffff"
+            },
+            {
+              "type": "list",
+              "value": []
+            },
+            {
+              "type": "num",
+              "value": "0x0"
+            },
+            {
+              "type": "num",
+              "value": "0x0"
+            },
+            {
+              "type": "cell",
+              "value": "te6cckEBBQEAxQACA8PAAQICASADBAB3sbU4AB////////////////////4PoAAAAAEAHFIjxmBm21rJLtA7sw/zVMxA8q4g20JOglwf73V3RmFgAHev2pwAP////////////////////A+gAAAPogA/TBtYNZG8f+bxeXC+Tuu1CUuCJ+Gm1Ue+28B6Sp+Qb0AAd6+1OAA////////////////////8F3AAAAfSADLJxSWRlVA8kLzey6n+lE11RZ69Fy/aUcg7CL1xJKF/wP0894k="
+            },
+            {
+              "type": "list",
+              "value": []
+            },
+            {
+              "type": "num",
+              "value": "0x11e1a300"
+            },
+            {
+              "type": "num",
+              "value": "0x0"
+            },
+            {
+              "type": "num",
+              "value": "0xc8"
+            },
+            {
+              "type": "num",
+              "value": "0xc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "pool/not-deployed",
+      "why": "Address with no code. Records exactly what toncenter answers so the ContractNotDeployedError mapping is not a guess.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQAYf8F3AWnNRHrIwUEMH_ZJSjiecYgt_5QlL1bcCAx72w-6",
+        "method": "get_storage_data",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 0,
+          "exit_code": -13,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x1b081"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "pool/missing-method",
+      "why": "A deployed contract that does not implement this method — exit code 11.",
+      "request": {
+        "kind": "runGetMethod",
+        "address": "EQBuoYNW8oszPQoi16HHRVkYe9OLmHm7Z85xZUVqIpB8hE68",
+        "method": "get_definitely_not_a_method",
+        "stack": []
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "gas_used": 670,
+          "exit_code": 11,
+          "stack": [
+            {
+              "type": "num",
+              "value": "0x1ba2b"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
