@@ -41,12 +41,12 @@
  * never imports it, so a Node, Workers or React Native consumer of
  * `@jvault/sdk` pays nothing for this file's existence.
  *
- * It goes the other way too: this entry point IMPORTS `@jvault/sdk`
+ * It goes the other way too: this entry point imports the core
  * rather than carrying its own copy, so there is exactly one `JVault`,
  * one error taxonomy and one of everything else, whichever entry point
  * an error or an object came through. Every module here therefore
  * reaches the core through `../index.js` — the public barrel — and never
- * past it (`tsup.config.ts`, `test/dist-identity.test.ts`).
+ * past it.
  */
 
 /* ── The provider ──────────────────────────────────────────────── */

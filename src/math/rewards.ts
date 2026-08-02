@@ -29,12 +29,11 @@
  * the claim path and the accounting path agree — which is why one
  * projection here serves both.
  *
- * ── THIS FILE IS A CORRECTION, NOT A PORT ──────────────────────────────
- * Three existing implementations of this maths disagree with the
- * contract. Each divergence is called out at the line that fixes it:
- *   [1] fused vs nested division   — see `projectStreamDistributed`
- *   [2] float multiply on 2^53+    — see `projectPendingReward`
- *   [3] a third form in a test helper — see the note under [1]
+ * ── TWO SHORTCUTS THAT LOOK EQUIVALENT AND ARE NOT ────────────────────
+ * Both are easy to reach for when porting this maths by hand, and each is
+ * flagged at the line that avoids it:
+ *   [1] fusing the two divisions — see `projectStreamDistributed`
+ *   [2] a float multiply on values past 2^53 — see `projectPendingReward`
  */
 import {
   DISTRIBUTED_REWARDS_DIVIDER,
@@ -92,24 +91,15 @@ export function projectStreamDistributed(
     if (deposit.cursorTime >= nowSec) continue;
     const elapsed = BigInt(Math.min(nowSec, deposit.endTime) - deposit.cursorTime);
 
-    // DIVERGENCE [1] — the contract floors TWICE, and we must too.
+    // [1] The contract floors TWICE, and so must this.
     //
     // functions.fc:3-7 is `muldiv(muldiv(speed, 10^38, 86400), dt, tvl)`:
-    // the inner `muldiv` truncates the per-second rate before the outer one
-    // ever sees it. 10^38 / 86400 is not an integer (86400 = 2^7·3^3·5^2 and
-    // 10^38 = 2^38·5^38 carries no factor of 3), so that inner truncation
-    // always discards a remainder and the two forms are NOT equal.
-    //
-    // Corrects the form the JVault web app renders, which fuses them
-    // into one division:
-    //     floorDivBig(speed * span * DRD, DISTRIBUTION_DIVIDER_V2 * tvl)
-    // and therefore over-reports by up to ~(dt / tvl) + 1 accumulator ulps.
-    //
-    // [3] staking-v2/src/wrappers/StakeWallet.ts:245
-    // (inside `getAvailableRewards`, declared at :227) uses a third,
-    // also-fused form — `speed * dt * DRD / (DSD * tvl)`. It is a test
-    // helper with a known-defective sibling (ReferrerWallet.ts:128); it is
-    // not authority and is deliberately not followed.
+    // the inner `muldiv` truncates the per-second rate before the outer
+    // one ever sees it. 10^38 / 86400 is not an integer (86400 = 2^7·3^3·5^2
+    // and 10^38 = 2^38·5^38 carries no factor of 3), so that truncation
+    // always discards a remainder. Fusing the two into a single
+    // `speed * dt * 10^38 / (86400 * tvl)` over-reports by up to
+    // ~(dt / tvl) + 1 accumulator ulps. Do not fuse them.
     distributed += muldiv(
       muldiv(deposit.distributionSpeedPerDay, DISTRIBUTED_REWARDS_DIVIDER, DISTRIBUTION_SPEED_DIVIDER),
       elapsed,
@@ -149,19 +139,15 @@ export interface PendingRewardInput {
 export function projectPendingReward(input: PendingRewardInput): bigint {
   const delta = input.poolDistributed - input.userLastDistributed;
 
-  // DIVERGENCE [2] — integer `muldiv`, never a float multiply.
+  // [2] Integer `muldiv` throughout, and the multiplier goes on LAST.
   //
-  // Corrects the form the JVault web app renders:
-  //     const deltaTimesBal = (poolDistributed - userDistributed) * jettonBalance;
-  //     const scaled = Math.trunc(Number(deltaTimesBal) * multiplier);
-  //     const unclaimed = base + floorDivBig(BigInt(scaled), DRD);
-  // Two defects in three lines. `Number(deltaTimesBal)` is routinely a
-  // 130-bit integer — well past 2^53 — so the conversion is already lossy
-  // before the float multiply. And it applies the multiplier BEFORE the
-  // 10^38 division, whereas the contract divides first; that reordering
-  // alone shifts the result by up to `multiplier` base units. Both are
-  // payout-visible: our vectors show a 2-unit gap at 2.5x on ordinary
-  // inputs (see test/fixtures/rewards-vectors.json).
+  // Two things break a hand-written version here. `delta * balance` is
+  // routinely a 130-bit integer, so routing it through `Number()` is
+  // lossy before any arithmetic happens. And applying the multiplier
+  // before the 10^38 division — rather than after, as the contract does
+  // — shifts the result by up to `multiplier` base units. Both are
+  // payout-visible: the vectors show a 2-unit gap at 2.5x on ordinary
+  // inputs.
   return (
     input.userUnclaimed +
     muldiv(

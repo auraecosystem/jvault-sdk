@@ -21,8 +21,8 @@
  * ```
  *
  * ── WHAT IS AND IS NOT HERE ──────────────────────────────────────────
- * This barrel is curated by hand: every name in it is a public API
- * commitment, and nothing is re-exported with `export *`.
+ * Every name here is a public API commitment; nothing is re-exported
+ * with `export *`.
  *
  * Two conventions decide what made the cut. **`@ton/core` types stay out
  * of the high-level surface** — an integrator who never writes

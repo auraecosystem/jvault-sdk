@@ -1,14 +1,11 @@
 /**
  * A dependency list, as one comparable string.
  *
- * React compares hook dependencies by `Object.is`, which is why every
- * React data layer eventually grows the same wart: a caller has to write
- * `periods.join(',')` or `JSON.stringify(query)` by hand, or accept a
- * refetch on every render because `{ limit: 10 }` is a fresh object each
- * time. The hooks in this entry point take queries as plain objects and
- * addresses as arrays, so they compare BY VALUE instead — one key per
- * dependency list, recomputed each render, cheap for the handful of
- * scalars a read hook actually depends on.
+ * React compares hook dependencies by `Object.is`, so `{ limit: 10 }`
+ * written inline is a fresh value every render — and in a dependency
+ * list that means a refetch every render. The hooks here take queries as
+ * plain objects and addresses as arrays and compare BY VALUE instead, so
+ * you never have to pre-stringify a dependency yourself.
  *
  * Two rules make that safe:
  *

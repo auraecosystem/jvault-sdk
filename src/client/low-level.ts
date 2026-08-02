@@ -121,7 +121,7 @@ export const lowLevel = {
   /**
    * The two contract codes the package must carry itself, because a
    * referral contract's address is the input to finding out whether it
-   * exists. Pinned by cell hash in `chain/codes.test.ts`.
+   * exists. Each carries its cell hash beside it; parse and compare.
    */
   REFERRER_WALLET_CODE_B64,
   REFERRER_WALLET_CODE_HASH,

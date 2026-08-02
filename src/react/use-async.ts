@@ -13,20 +13,15 @@ import { asJVaultError } from './errors.js';
  * The one asynchronous primitive every read hook in this entry point is
  * built on.
  *
- * It contains no fetching, no decoding and no arithmetic — `run` is
- * always a `JVault` method — and that is deliberate: a second
- * implementation of anything the client already does would be invisible
- * to the suite that covers the client. What lives here is the part
- * React actually makes hard, and each of the five behaviours below is
- * one way a hand-rolled `useEffect(() => { fetch().then(setData) })`
- * misleads a user:
+ * `run` is always a `JVault` method: this hook fetches nothing, decodes
+ * nothing and calculates nothing. What it adds is the five things a
+ * hand-rolled `useEffect(() => { fetch().then(setData) })` gets wrong:
  *
  *  1. **Abort on unmount and on a dependency change.** The `AbortSignal`
  *     is threaded all the way down, and the caller's `await` stops
  *     immediately. Whether the HTTP request itself is cancelled depends
  *     on the layer underneath: a request that is being SHARED with
- *     another caller deliberately runs without any one caller's signal
- *     (see `withSignal` in `providers/dedupe.ts`), so leaving a page
+ *     another caller deliberately runs without any one caller's signal, so leaving a page
  *     ends your wait, not necessarily the fetch.
  *  2. **An abort is never an error.** The rejection a cancelled request
  *     produces is swallowed, because "you left the page" is not

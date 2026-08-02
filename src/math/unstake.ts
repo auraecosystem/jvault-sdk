@@ -29,8 +29,7 @@ export type UnstakeRequestView = Pick<UnstakeRequest, 'requestedAt' | 'amount'>;
  * The JVault web app and JVault's own indexer both use a STRICT `<`
  * and so under-report by exactly one second — that request shows as
  * locked in the UI while the chain would already pay it out
- * commission-free. (A third helper on that side is inclusive and
- * disagrees with both.) We mirror the contract, because the contract
+ * commission-free. We mirror the contract, because the contract
  * is what pays.
  */
 export function isMatured(

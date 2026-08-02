@@ -89,10 +89,8 @@ export interface AddRewardsBodyArgs {
  * also skims `rewards_commission` off the top (main.fc:111-112), so the
  * amount that actually streams is less than `jettonAmount`.
  *
- * The payload is stored as a REFERENCE. Production's own comment calls
- * this "the inline forward payload" while its code emits
- * `storeBit(1).storeRef(...)` —
- * the code is what is deployed, so the ref form is what is pinned here.
+ * The payload is stored as a REFERENCE — `storeBit(1)` then a ref —
+ * never inline.
  */
 export function buildAddRewardsBody(args: AddRewardsBodyArgs): Cell {
   assertPositive(args.jettonAmount, 'jettonAmount');

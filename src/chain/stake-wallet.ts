@@ -190,8 +190,8 @@ const FLAG_VALUE: DictionaryValue<boolean> = {
  * `null` is the answer for "this user has never staked in this pool at
  * this lock period", which is the overwhelmingly common case and is not a
  * failure. It arrives as `ContractNotDeployedError` — which for toncenter
- * v3 is an HTTP **200** carrying `exit_code: -13`, measured and pinned in
- * `test/fixtures/pool-storage.stack.json`.
+ * v3 is an HTTP **200** carrying `exit_code: -13` — not an HTTP error
+ * status, so a provider that only inspects `response.ok` will miss it.
  *
  * Only that one error is swallowed. A `GetMethodError`, a `NetworkError`
  * or a malformed stack propagates, because collapsing those into "no

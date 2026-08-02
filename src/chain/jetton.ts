@@ -156,7 +156,7 @@ export interface JettonMasterLookupOptions extends RequestOptions {
  * This projection is IMMUTABLE — a wallet's `jetton` slot is written once
  * from its state init and no TEP-74 op changes it — so it is cached with
  * no TTL. Reward-token labelling would otherwise cost one round trip per
- * token per render, which is the single most repeated call the SDK makes.
+ * token per render.
  *
  * The cache lives in the provider's `CacheStore`, never in
  * `localStorage`: the SDK core must run under Node, Workers and React
@@ -259,8 +259,7 @@ const CELL_VALUE: DictionaryValue<Cell> = Dictionary.Values.Cell();
  *
  * Never throws. A jetton whose content cell this does not understand
  * degrades to a `source` and no fields, because a broken or exotic token
- * must cost a UI its label, not the whole page. (Same reasoning as the
- * backend's `get_cached_metadata(...) or {}` degrade.)
+ * must cost a UI its label, not the whole page.
  */
 export function parseJettonContent(content: Cell): Omit<JettonMetadataResult, 'address'> {
   let cs: Slice;

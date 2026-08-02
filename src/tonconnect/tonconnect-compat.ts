@@ -4,17 +4,16 @@ import type { SendTransactionFeature } from './types.js';
 /**
  * Proof that `TonConnectLike` really is satisfied by the real thing.
  *
- * This file is type-checked and NEVER executed — every declaration in it
- * is a type, so it compiles to nothing. It exists because the duck typing
+ * Types only — this file compiles to nothing. It exists because the duck typing
  * this package relies on is only as good as its last check: a change to
  * `TonConnectLike` that no longer accepts a `TonConnectUI` would still
  * pass every runtime test in the suite, since the tests use stubs, and
  * would only surface in an integrator's build.
  *
  * The shapes below are a hand-copied MINIMAL subset of
- * `@tonconnect/sdk@3` and `@tonconnect/ui@2`, transcribed from
- * `frontend/node_modules/@tonconnect/{sdk,ui}/lib/types/index.d.ts` and
- * `lib/index.d.ts`. Copied rather than imported on purpose: importing
+ * the published declarations of `@tonconnect/sdk@3`
+ * (`lib/types/index.d.ts`) and `@tonconnect/ui@2` (`lib/index.d.ts`).
+ * Copied rather than imported on purpose: importing
  * would mean a devDependency, a devDependency means a version pin, and a
  * version pin is exactly the coupling this SDK promises not to impose.
  * Refresh this file against those declarations when bumping the

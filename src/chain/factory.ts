@@ -29,9 +29,10 @@ const NFT_ADDRESS_TUPLE_LENGTH = 1;
  * so a pool created through the SDK is not quietly cheaper than one
  * created through the site.
  *
- * The legacy DISCOUNT_WALLETS perk (a per-address discount held in
- * JVault's own database) is deliberately NOT reproduced: it is not on-chain, so the
- * SDK cannot know about it.
+ * JVault also grants some addresses a discount below this floor, held
+ * off-chain. Nothing on chain exposes it, so this default cannot account
+ * for it and a pool created here may carry a higher commission than the
+ * same creator would get on the site.
  */
 const MIN_REWARDS_COMMISSION_BPS = 200;
 

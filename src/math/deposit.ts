@@ -188,7 +188,7 @@ export function validateDepositAmount(
  * Inverts the two credited-amount guards. `credited = amount -
  * floor(amount * bps / 10000)` is a step function, so the closed-form
  * estimate `creditedCap * 10000 / (10000 - bps)` can in principle land
- * one step off; the two walks below correct it in whichever direction it
+ * one step off; two correction walks fix it in whichever direction it
  * missed. In practice neither has been observed to iterate — the closed
  * form is exact across every commission from 0 to 9999 bps — so they are
  * a guard, not a loop to budget for. It never returns an amount

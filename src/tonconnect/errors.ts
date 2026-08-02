@@ -11,8 +11,8 @@ import type { PartialSend, PartialSendCarrier } from './types.js';
  * anyway. Detection is therefore on the message text, which the SDK
  * builds from a stable, human-readable `info` string.
  *
- * The exact format, from @tonconnect/sdk's `TonConnectError` constructor
- * (frontend/node_modules/@tonconnect/sdk/lib/esm/index.mjs:57):
+ * The exact format, from `@tonconnect/sdk`'s `TonConnectError`
+ * constructor:
  *
  *   `${prefix} ${this.constructor.name}${info ? ': ' + info : ''}${message ? '\n' + message : ''}`
  *

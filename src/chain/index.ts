@@ -9,8 +9,9 @@
  * address except the two referral-code roots is a hash of data the caller
  * already holds, so `derive.ts` replaces what would otherwise be one
  * round trip per lock period per pool per user. The on-chain equivalents
- * are kept beside it, but only as cross-checks — pinned against each
- * other by `test/fixtures/derive-vectors.json`.
+ * are kept beside it, but only as cross-checks: for one pool, owner and
+ * lock period, `get_stake_wallet_address` must return byte for byte what
+ * `resolveStakeWalletAddress` derives.
  */
 
 export { expectLength, openStack } from './stack.js';

@@ -160,9 +160,9 @@ interface TransactionsByMessageResponse {
  * A get-method argument, in toncenter's encoding.
  *
  * Slices ride as a one-cell BOC, pinned to `{ idx: false, crc32: false }`
- * through `toBocBase64` — the same framing the backend produces. (The
- * server validates the CRC when one is present, so mismatched framing is
- * a 500, not a silent difference.)
+ * through `toBocBase64`. toncenter validates the CRC when one is
+ * present, so mismatched framing is a 500 rather than a silent
+ * difference.
  */
 export function encodeStackArg(item: StackValue): ToncenterStackIn {
   switch (item.type) {

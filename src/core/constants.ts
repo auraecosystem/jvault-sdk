@@ -187,18 +187,18 @@ export const GAS_UPGRADE_REFERRER_WALLET = 100_000_000n;
 /** Per-pool component of a referral claim. */
 export const GAS_CLAIM_REFERRER_REWARDS = 300_000_000n;
 /**
- * Flat base of a referral claim, on top of the per-pool sums.
- * Production calls this `CLAIM_BASE_EXTRA`: required_ton = 10**7 +
- * 0.1 Gram + Σ(...), of which the rest goes on the wire.
+ * Flat base of a referral claim, on top of the per-pool sums. The
+ * contract's requirement is this plus the wallet's own `MIN_EXCESS`
+ * stipend, so only this figure goes on the wire.
  */
 export const GAS_CLAIM_REFERRAL_BASE = 100_000_000n;
 
 /**
  * The stipend a TON wallet adds on top of the declared amount, and the
  * value the contracts reserve for the excess message.
- * `tons::MIN_EXCESS`, imports/constants.fc:39. The backend's
- * `required_ton` figures include it; the amount actually put on the wire
- * is `required_ton - MIN_EXCESS_NANO`.
+ * `tons::MIN_EXCESS`, imports/constants.fc:39. The gas figures in this
+ * file are what goes ON THE WIRE, i.e. the contract's requirement minus
+ * this stipend — which is why some of them carry no headroom term.
  */
 export const MIN_EXCESS_NANO = 10_000_000n;
 

@@ -67,10 +67,9 @@ export interface StakeBodyArgs extends StakeForwardPayloadArgs {
   senderAddress: string;
   /**
    * Default `'ref'`. The pool accepts either — it branches on the
-   * maybe-bit at staking_pool/main.fc:42 — and
-   * `test/fixtures/staking-v2-golden.json` pins BOTH against the JVault
-   * web app's builder (two `stakeBody` vectors each way), so neither is
-   * guesswork. What the default decides is which BOC an integrator who
+   * maybe-bit at staking_pool/main.fc:42 — and both forms are
+   * byte-identical to what jvault.xyz's own builder produces, so neither
+   * is guesswork. What the default decides is which BOC an integrator who
    * passes nothing gets, and changing it would silently move every one
    * of those bytes.
    */

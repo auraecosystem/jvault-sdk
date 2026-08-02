@@ -173,8 +173,8 @@ export function mergeRewardStreams(
         // is the point: a lifetime total computed from the sweep cursor
         // instead of the original start is short by however long the
         // stream has been running, and it looks entirely reasonable.
-        // That number reached production once. One line here means a
-        // server that regresses cannot make this SDK republish it.
+        // One line here means a server that regresses cannot make this
+        // SDK republish it.
         totalRewards: originalStartTime === null ? null : (row?.totalRewards ?? null),
       };
     });

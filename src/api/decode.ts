@@ -386,10 +386,9 @@ export function decodeStreamsPage(raw: unknown, endpoint: string): StreamsPage {
   return decoded(endpoint, () => {
     const body = obj(raw, '$');
     return {
-      // The wire name is `reward_streams`. `streams` is accepted as a
-      // fallback only because both spellings existed while the endpoint and
-      // this decoder were written in parallel; it is not a documented
-      // alias and should not grow into one.
+      // The wire name is `reward_streams`. `streams` is an undocumented
+      // fallback, tolerated but never promised: do not depend on it, and
+      // do not add more aliases.
       streams: arr(body.reward_streams ?? body.streams, 'reward_streams').map((entry, i) =>
         rewardStream(entry, `reward_streams[${String(i)}]`),
       ),
@@ -402,7 +401,7 @@ export function decodeStreamsPage(raw: unknown, endpoint: string): StreamsPage {
       // transfer before the distribution speed is derived
       // (staking_pool/main.fc:111,117), so storage cannot express a gross
       // figure for anyone to publish, and a field saying so could only
-      // ever be `true` — the server stopped sending one.
+      // ever be `true`.
       count: looseInt(body.count, 'count'),
       generatedAt: looseTime(body.generated_at, 'generated_at'),
     };

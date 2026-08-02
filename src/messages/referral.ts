@@ -58,7 +58,7 @@ const CLAIM_ENTRY_VALUE: DictionaryValue<ReferralClaimEntry> = {
  * `udict_get_min?`/`udict_get_next?`, and a hashmap's binary layout is
  * determined by its key SET, so `Dictionary` canonicalizes ascending
  * `pool_id` no matter what order `entries` arrives in. Byte parity with
- * the Python builder depends on exactly that.
+ * any other builder of this message depends on exactly that.
  */
 export function buildClaimRefRewardsBody(
   entries: readonly ReferralClaimEntry[],

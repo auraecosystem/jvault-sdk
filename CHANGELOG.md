@@ -54,12 +54,9 @@ The one runtime change: `requireCreator`'s `ValidationError` no longer claims
 "the contract rejects it with exit 50", which is false on the `addRewards` path.
 Branch on `error.code` or `instanceof`, never on message text.
 
-Prose that served the package's authors rather than its readers is gone from the
-comments that ship inside `dist/**/*.d.ts`, and the release checklist moved out
-of this file — it shipped to every consumer — into an unshipped `RELEASING.md`.
-
-The full inventory, including two corrections that were wrong on the first
-attempt and re-fixed, is in the commit that carries this release.
+Comment prose that served the package's authors rather than its readers has been
+cut back to what a reader can act on, and the release checklist moved out of this
+file into `RELEASING.md`, which the package does not ship.
 
 ## 0.1.1 — 2026-08-02
 

@@ -370,11 +370,11 @@ function lockPeriodsDict(
  * A ceiling: `null` becomes the on-chain "unlimited" sentinel, a positive
  * value passes through, and `0n` is refused.
  *
- * Zero is refused rather than reinterpreted because the previous API took
- * human units where `0` MEANT uncapped. Silently keeping that meaning for
- * `0n` would make a real zero unexpressible; silently taking it
- * literally would turn a ported call into a pool that rejects every
- * stake. Neither is a good failure, so it is a loud one.
+ * The limit is in BASE units, and `null` is how a caller spells uncapped,
+ * so `0n` is refused rather than reinterpreted: reading it as uncapped
+ * would make a real zero unexpressible, and taking it literally would
+ * deploy a pool that rejects every stake. Neither is a good failure, so
+ * it is a loud one.
  */
 function uncappedOr(limit: bigint | null | undefined, field: string): bigint {
   if (limit === null || limit === undefined) return MAX_COINS;

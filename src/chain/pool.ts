@@ -109,9 +109,9 @@ export interface PoolStorage {
    * open to everyone** — an empty Set would mean "nobody may stake", which
    * is a state the contract cannot express.
    *
-   * No mainnet pool has ever had one (all 240 pools in JVault's directory
-   * report an empty whitelist, checked 2026-07-31), so
-   * this branch is covered by a synthesized fixture rather than a capture.
+   * A non-null whitelist is rare in practice, but handle it: the contract
+   * permits one, and `get_stake_wallet_address` answers `addr_none` for
+   * every owner outside it.
    */
   whitelist: Set<string> | null;
 

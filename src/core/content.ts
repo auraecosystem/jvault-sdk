@@ -10,7 +10,7 @@ import type { Cell } from '@ton/core';
  * deliberately does not carry (see package.json: `@ton/core` is the ONLY
  * runtime dependency, so the bundle stays usable in a Worker and in React
  * Native). The key space is closed and tiny, so the digests are PINNED as
- * literals below and `content.test.ts` recomputes each one with
+ * literals below; recompute any of them with
  * `node:crypto` — a devDependency-free path that never ships.
  *
  * The reader lives in `chain/jetton.ts` (`parseJettonContent`); both
