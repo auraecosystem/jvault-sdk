@@ -8,8 +8,13 @@
 # guarded by two facts about the tag: it names the version in
 # `package.json`, and `CHANGELOG.md` has a section for it.
 #
-# Requires one repository secret: NPM_TOKEN — an npm automation token
-# for the `@jvault` scope.
+# Authentication is npm TRUSTED PUBLISHING: no secret, no token to
+# rotate. npm is configured to accept publishes of `@jvault/sdk` from
+# this repository and THIS FILE, and trades the OIDC token minted by
+# `id-token: write` for a short-lived credential. Two consequences:
+# renaming this file breaks the release until the trusted publisher on
+# npmjs.com is updated to match, and provenance is generated
+# automatically — the `--provenance` flag is not needed here.
 name: Release
 
 on:
@@ -52,24 +57,26 @@ jobs:
           # Kept in step with `ci.yml`'s PNPM_VERSION.
           version: 10.18.3
 
+      # 24, not the 20 the gate runs on: trusted publishing needs Node
+      # >= 22.14 and npm >= 11.5.1. What Node BUILDS the tarball is not a
+      # property of the tarball — `ci.yml` is where Node support is
+      # actually tested, on 18 through 24.
       - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
-          # Writes the .npmrc that makes NODE_AUTH_TOKEN mean something.
           registry-url: 'https://registry.npmjs.org'
 
-      # Fails in seconds rather than after a full build, and never
-      # interpolates the secret into a shell command.
-      - name: The npm token is present
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # Which npm patch ships in the runner image is not ours to pin, and
+      # an npm below 11.5.1 does not fail loudly — it simply ignores the
+      # OIDC token and then asks for a credential nobody configured. The
+      # range floors the version without opting into a future major
+      # changing what `npm publish` does.
+      - name: npm new enough for trusted publishing
         run: |
           set -euo pipefail
-          if [ -z "${NPM_TOKEN:-}" ]; then
-            echo "::error::NPM_TOKEN is not set. Add an npm automation token for the @jvault scope as a repository secret."
-            exit 1
-          fi
+          npm install -g npm@^11.5.1
+          npm --version
 
       - name: The tag names the version in package.json
         run: |
@@ -123,21 +130,18 @@ jobs:
       # Without this step the tarball would be four files of metadata.
       - run: pnpm build
 
-      # `--provenance` signs the tarball against this workflow run; npm
-      # verifies the `repository` field points back here, which it does.
+      # No token: npm exchanges the OIDC token for a credential itself,
+      # and signs the provenance attestation with the same identity.
       # `publishConfig.access` is already "public", so no --access flag.
       - name: Publish to npm
         if: github.event_name == 'push'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance
+        run: npm publish
 
-      # Provenance needs a real run to attest to, so the rehearsal drops
-      # the flag; everything else about the tarball is identical.
+      # Packs and validates the tarball without contacting the registry
+      # — which also means it proves nothing about the trusted-publisher
+      # configuration. Only a real tag exercises the OIDC exchange.
       - name: Rehearse the publish
         if: github.event_name != 'push'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --dry-run
 
       - name: Cut the GitHub release
