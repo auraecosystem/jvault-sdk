@@ -28,9 +28,7 @@
  * Bindings, and only bindings. **No hook fetches, decodes or calculates
  * anything**: each one hands a `JVault` method to {@link useAsync} and
  * renders what comes back, so React and non-React consumers of this SDK
- * cannot disagree about a balance, a quote or a gas figure. Anything a
- * hook would need that the client does not already do belongs in the
- * client, where the rest of the suite can see it.
+ * cannot disagree about a balance, a quote or a gas figure.
  *
  * What IS here is the part React makes hard, done once in {@link useAsync}:
  * aborting on unmount and on a dependency change, swallowing the abort
@@ -40,9 +38,8 @@
  * `usePools({ limit: 10 })` does not refetch on every render.
  *
  * `react` is an OPTIONAL peer dependency (>=18) and the core entry point
- * never imports it — `bundle.test.ts` asserts that against the built
- * bundle — so a Node, Workers or React Native consumer of `@jvault/sdk`
- * pays nothing for this file's existence.
+ * never imports it, so a Node, Workers or React Native consumer of
+ * `@jvault/sdk` pays nothing for this file's existence.
  *
  * It goes the other way too: this entry point IMPORTS `@jvault/sdk`
  * rather than carrying its own copy, so there is exactly one `JVault`,

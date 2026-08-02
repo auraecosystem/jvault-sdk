@@ -230,9 +230,15 @@ export interface Pool {
   /** Slot 6. Total staked, unweighted. Base units. */
   tvl: bigint;
   /**
-   * Slot 7. `Σ(period.curTvl * rewardMultiplierPerMille / 1000)` — the
-   * denominator of every reward computation
+   * Slot 7. The denominator of every reward computation
    * (staking_pool/functions.fc:2-7). Base units.
+   *
+   * **Not simply `Σ(period.curTvl * multiplier / 1000)`.** The pool
+   * maintains this slot as a running total from TWO sources: staker
+   * balance changes weighted by their period's multiplier
+   * (staking_pool/main.fc:351-356) and referrer invitee-weight changes
+   * (:299). Deriving it from `lockPeriods` will not reproduce it — read
+   * it, do not compute it.
    */
   tvlWithMultipliers: bigint;
   /** Slot 8. Checked against the RAW transfer, before commission (staking_pool/main.fc:73). Base units. */
@@ -340,7 +346,11 @@ export interface RewardJettonInfo extends JettonInfo {
 
 /** One entry of a pool's `reward_jettons` array. */
 export interface PoolRewardJetton extends RewardJettonInfo {
-  /** Reward deposits distributing right now (`start <= now < end`). */
+  /**
+   * Reward deposits distributing right now. Counted on the CURSOR, as
+   * `cursor <= now < end` — see the boundary note on
+   * {@link RewardStreamStatus}, which this shares.
+   */
   activeStreams: number;
   /** Deposits not yet over (`end > now`) — active plus scheduled. */
   liveStreams: number;
@@ -367,11 +377,8 @@ export interface LockPeriodInfo {
    * Hard cap. **`null` means UNLIMITED** — the chain's `2**120-1`
    * sentinel, which the API refuses to publish as a 37-digit integer
    * because a client would compute nonsense capacity from it. Never `0n`.
-   *
-   * The `null` here and the sentinel on {@link LockPeriod.tvlLimit} are
-   * the same fact under the SDK's one rule: raw contract mirrors keep
-   * the sentinel, anything derived for a caller reports `null`. Bridge
-   * them with `isUnlimited()`.
+   * {@link LockPeriod.tvlLimit} keeps the raw sentinel because it mirrors
+   * storage; `isUnlimited()` bridges the two.
    */
   tvlLimit: bigint | null;
   /** `tvlLimit - tvl`, floored at zero. `null` in lockstep with {@link tvlLimit}. */
@@ -481,11 +488,21 @@ export interface PoolSummary {
 
 /**
  * Where a reward deposit sits relative to now, as the directory reports
- * it. Boundaries mirror the contract: `start == now` is already
- * distributing (main.fc:116) and `end == now` is over (functions.fc:66).
- * Derived from {@link RewardStreamInfo.lastProcessedAt}, the on-chain
+ * it. Derived from {@link RewardStreamInfo.lastProcessedAt}, the on-chain
  * slot, so it is stated even for the rare row whose original
  * {@link RewardStreamInfo.startTime} is unknown.
+ *
+ * The two boundaries are NOT symmetric, and only one of them is the
+ * contract's. `end == now` is over, exactly as the sweep decides
+ * (`end_time <= time_now`, functions.fc:66). `cursor == now` is reported
+ * `active`, which is one second AHEAD of the contract: the accrual
+ * branch is a strict `start_time < time_now` (functions.fc:64), so a
+ * deposit at that instant is labelled active while contributing
+ * literally zero. Nothing is mis-stated by it — the amount either way is
+ * 0 — but it is why `activeDistributionSpeed` in `math/apr.ts` uses the
+ * contract's strict `<` and can report `0n` for a deposit this field
+ * calls `active`. Prefer the maths when the number matters and this
+ * label when the wording does.
  *
  * No `finished` member: a stream that is over is dropped by the API
  * rather than labelled, so this type describes only what a directory row
@@ -512,8 +529,9 @@ export interface StreamIndicative {
  * Every amount here is what **stakers receive**: the contract takes the
  * pool's cut off the transfer before deriving `distribution_speed`
  * (staking_pool/main.fc:111,117), so the creator's gross figure is not
- * observable at all. Invert it with the envelope's `rewardsCommissionBp`
- * if you need it.
+ * observable at all. To recover it, invert with the pool's own
+ * `rewardsCommissionBps` — {@link PoolSummary.rewardsCommissionBps} or
+ * {@link Pool.rewardsCommissionBps}: `gross = net * (10000 + bps) / 10000`.
  */
 export interface RewardStreamInfo {
   /** The on-chain uint32 deposit key. Unique per reward jetton, NOT per pool. */
@@ -745,10 +763,10 @@ export interface Position {
    * **Numerically identical to {@link staked}, always.** It is
    * `jetton_balance` under the verb that uses it, not a fourth quantity:
    * NOT `staked - requested`, because the two slots are disjoint buckets
-   * the contract MOVES amounts between (stake_wallet/main.fc:193-195,
-   * :286-287) and subtracting double-counts the queue. The contract's
+   * the contract MOVES amounts between (stake_wallet/main.fc:194-195,
+   * :285-286) and subtracting double-counts the queue. The contract's
    * own ceiling agrees — :219 permits `total_requested + jetton_balance`,
-   * so the two ADD. See `math/unstake.ts::availableToUnstake`.
+   * so the two ADD.
    */
   available: bigint;
 
@@ -796,7 +814,7 @@ export interface ReferralContext {
   deployed: boolean;
 }
 
-/** Per-pool referral accounting. Value of `storage::pools_dict` (referrer_wallet/storage.fc:3). */
+/** Per-pool referral accounting. Value of `storage::pools_dict` (referrer_wallet/storage.fc:4). */
 export interface ReferrerPoolShare {
   /** uint32 dict key. Matches {@link Pool.poolId}. */
   poolId: number;
@@ -808,7 +826,16 @@ export interface ReferrerPoolShare {
    * reward projection as the `balance` term. Base units of the staked jetton.
    */
   inviteesBalance: bigint;
-  /** An update to the pool is in flight; claiming reverts with exit 56 (referrer_wallet/main.fc:134). */
+  /**
+   * An update to the pool is in flight; claiming reverts with exit 56
+   * (referrer_wallet/main.fc:134).
+   *
+   * **Not the whole busy test.** The contract reads this bit and
+   * {@link pendingChange} as ONE 122-bit signed integer (:133) and throws
+   * on any non-zero, and `op::UPGRADE_REFERRER_WALLET` leaves a non-zero
+   * `pendingChange` beside a `false` flag (:176-179). Claim-blocking
+   * checks must test both — `claimReferralRewards` already does.
+   */
   hasPendingRequest: boolean;
   /** Signed int121 balance delta waiting to be applied. Base units. */
   pendingChange: bigint;

@@ -10,7 +10,7 @@ import { openStack } from './stack.js';
 /**
  * `ReferrerWallet` reads.
  *
- * Authority: referrer_wallet/get_methods.fc:1-8 and
+ * Authority: referrer_wallet/get_methods.fc:1-7 and
  * referrer_wallet/storage.fc:1-19.
  *
  * ── THE UNINITED READ ────────────────────────────────────────────────
@@ -61,6 +61,11 @@ export interface ReferrerPoolEntry {
   /**
    * An update to this pool is in flight. Claiming reverts with
    * `exc::HAS_PENDING_REQUEST` = 56 (referrer_wallet/main.fc:134).
+   *
+   * The contract's test is this bit AND {@link pendingChange} read as one
+   * 122-bit signed integer (:133), and the two DO come apart — an upgrade
+   * leaves a non-zero `pendingChange` beside a `false` flag (:176-179).
+   * Test both.
    */
   hasPendingRequest: boolean;
   /**

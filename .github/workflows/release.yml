@@ -1,6 +1,6 @@
 # Publishes `@jvault/sdk` to npm when a `vX.Y.Z` tag is pushed.
 #
-# This automates steps 6 and 7 of `CHANGELOG.md`'s release checklist —
+# This automates steps 6 and 7 of `RELEASING.md`'s checklist —
 # and only those. Steps 2-4 (the golden fixture, the API capture, the
 # public-surface diff) are human judgement about chain-visible bytes and
 # are deliberately NOT automated; they belong in the commit the tag
@@ -36,7 +36,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Step 1 of the checklist, unmodified: typecheck, lint, build, tests,
+  # Step 1 of RELEASING.md, unmodified: typecheck, lint, build, tests,
   # publint, attw — on the tagged commit, across every supported Node.
   gate:
     uses: ./.github/workflows/ci.yml
@@ -87,12 +87,12 @@ jobs:
             exit 1
           fi
           if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version — checklist step 5 bumps both together."
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version — RELEASING.md step 5 bumps both together."
             exit 1
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
-      # Doubles as the guard for checklist step 5: no section, no release.
+      # Doubles as the guard for RELEASING.md step 5: no section, no release.
       - name: Take the release notes from CHANGELOG.md
         run: |
           set -euo pipefail
@@ -111,7 +111,7 @@ jobs:
           if (start === -1) {
             console.error(
               `::error::CHANGELOG.md has no "## ${version}" section. ` +
-                'Date the `## [Unreleased]` heading into one before tagging (checklist step 5).',
+                'Date the `## [Unreleased]` heading into one before tagging (RELEASING.md step 5).',
             );
             process.exit(1);
           }
@@ -155,4 +155,4 @@ jobs:
         run: |
           echo "### Published \`@jvault/sdk@$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Checklist step 7 is not automated: publish the matching docs at <https://jvault.xyz/docs/>." >> "$GITHUB_STEP_SUMMARY"
+          echo "RELEASING.md step 7 is not automated: publish the matching docs at <https://jvault.xyz/docs/>." >> "$GITHUB_STEP_SUMMARY"

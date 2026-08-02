@@ -35,8 +35,10 @@ export interface HttpRequestInit {
 export type FetchLike = (url: string, init?: HttpRequestInit) => Promise<HttpResponse>;
 
 /**
- * Four attempts over ~5 s of worst-case backoff: long enough to ride out
- * a rate-limit burst or a single bad edge node, short enough that a user
+ * Four attempts, so three sleeps: 300 ms, 600 ms, 1200 ms before the cap
+ * bites — about 2.1 s of worst-case backoff, less under full jitter, and
+ * longer only when a `Retry-After` asks for it. Long enough to ride out a
+ * rate-limit burst or a single bad edge node, short enough that a user
  * staring at a spinner gives up on the operation rather than on the app.
  */
 export const DEFAULT_RETRY: RetryPolicy = {

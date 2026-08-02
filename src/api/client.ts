@@ -143,14 +143,17 @@ export class JVaultApi {
   }
 
   /**
-   * Every reward distribution in one pool.
+   * A pool's reward distributions that are not over yet.
+   *
+   * The endpoint never serves a finished stream under any `status`, so a
+   * deposit whose `endTime` has passed is absent here even while it sits
+   * unswept in pool storage — `getPool` still shows it, from the chain.
    *
    * This is the endpoint that exists for the ORIGINAL start time: the
    * contract overwrites its own copy of a stream's start with `now()` on
    * every sweep, because that slot doubles as the distribution cursor, so
    * the creator's intended start — and therefore the stream's lifetime
-   * total — is not recoverable from chain state at all. Every other field
-   * here is a convenience; this one is the reason for the call.
+   * total — is not recoverable from chain state at all.
    */
   async getRewardStreams(
     pool: string,
@@ -175,7 +178,7 @@ export class JVaultApi {
    * awaits it through `withSignal`. Threading the signal in would let
    * whichever component unmounted first cancel the answer every one of its
    * siblings is waiting for — the trap documented at
-   * `providers/dedupe.ts:82-95`.
+   * `withSignal` in `providers/dedupe.ts`.
    */
   async #get<T>(path: string, decode: (raw: unknown, endpoint: string) => T, opts: RequestOptions): Promise<T> {
     const url = `${this.baseUrl}${path}`;

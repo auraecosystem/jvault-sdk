@@ -22,8 +22,12 @@ import { asJVaultError } from './errors.js';
  * misleads a user:
  *
  *  1. **Abort on unmount and on a dependency change.** The `AbortSignal`
- *     reaches the transport, so a page a user has navigated away from
- *     stops consuming their provider's rate limit.
+ *     is threaded all the way down, and the caller's `await` stops
+ *     immediately. Whether the HTTP request itself is cancelled depends
+ *     on the layer underneath: a request that is being SHARED with
+ *     another caller deliberately runs without any one caller's signal
+ *     (see `withSignal` in `providers/dedupe.ts`), so leaving a page
+ *     ends your wait, not necessarily the fetch.
  *  2. **An abort is never an error.** The rejection a cancelled request
  *     produces is swallowed, because "you left the page" is not
  *     something to render in red.
@@ -38,13 +42,16 @@ import { asJVaultError } from './errors.js';
  *     request and reports `loading: false`, rather than fetching
  *     garbage or throwing.
  *
- * `refresh()` replaces the `refreshNonce` integer the jvault.xyz
- * frontend threads through `usePoolStorage(address, nonce)`: the nonce
- * still exists, it just lives in here now, and its identity is stable so
- * it can sit in a caller's own dependency lists.
+ * `refresh()` has a stable identity, so it is safe in your own
+ * dependency arrays and event handlers.
  */
 export interface AsyncState<T> {
-  /** The last successful value, or `undefined` before the first one. */
+  /**
+   * The most recent successful value, or `undefined` before the first one
+   * — and `undefined` again after any FAILED attempt: a rejected refetch
+   * clears `data` rather than leaving a stale value on screen beside an
+   * error. Render `error` when it is set; do not assume `data` survives.
+   */
   readonly data: T | undefined;
   /** The last failure. Cleared when a new attempt starts. */
   readonly error: JVaultError | undefined;

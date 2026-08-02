@@ -64,8 +64,10 @@ export interface PoolStorage {
   /** Slot 6. Total staked, unweighted. Staked-jetton base units. */
   tvl: bigint;
   /**
-   * Slot 7. `Σ(period.curTvl × multiplier / 1000)` — the denominator of
-   * every reward projection (staking_pool/functions.fc:2-7).
+   * Slot 7. The denominator of every reward projection
+   * (staking_pool/functions.fc:2-7). A running total the pool maintains
+   * from staker balance changes (main.fc:351-356) AND referrer
+   * invitee-weight changes (:299) — not a sum over `lockPeriods`.
    */
   tvlWithMultipliers: bigint;
   /** Slot 8. Compared against the RAW transfer (staking_pool/main.fc:73). */
@@ -76,7 +78,7 @@ export interface PoolStorage {
   /**
    * Slot 10, decoded. Ascending by the 267-bit key, which is the order the
    * contract itself iterates in (`dict_get_min?` /`dict_get_next?`,
-   * staking_pool/functions.fc:55, :86).
+   * staking_pool/functions.fc:55, :85).
    *
    * `jetton` and `originalStartTime` are `null` on every entry: neither is
    * recoverable from the chain. Resolve `jetton` from `poolJettonWallet`
@@ -88,11 +90,15 @@ export interface PoolStorage {
   /** Slot 11. The contract's own count; cap is `LIMITS.REWARD_JETTONS`. */
   rewardJettonsCount: number;
   /**
-   * Slot 12. LIVE reward deposits, as the contract counts them — it
-   * decrements this when it lazily deletes an expired deposit
-   * (staking_pool/functions.fc:68). It will therefore routinely be SMALLER
-   * than the number of deposits in {@link rewardStreams}, because expired
-   * deposits stay in storage until some message sweeps them.
+   * Slot 12. The contract's own deposit count, and what
+   * `checkRewardDepositSlot` compares against `LIMITS.REWARD_DEPOSITS`.
+   *
+   * It tracks storage rather than liveness: the sweep deletes a finished
+   * deposit and decrements this in the SAME branch
+   * (staking_pool/functions.fc:67-68), so it matches the number of
+   * deposits in {@link rewardStreams} and, like that list, still counts a
+   * deposit whose `endTime` has passed but which nothing has swept yet.
+   * Filter on `endTime` if you want the live ones.
    */
   rewardsDepositsCount: number;
 

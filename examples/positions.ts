@@ -43,7 +43,7 @@ const scanCount = Number(process.env.JVAULT_SCAN ?? '1');
 if (!wallet) throw new Error('Set JVAULT_WALLET to a mainnet address.');
 
 // The default `systemClock` is what a script wants: its timers are NOT
-// `unref`ed (src/providers/clock.ts:11-27), so waiting behind the rate
+// `unref`ed (`systemClock`, src/providers/clock.ts), so waiting behind the rate
 // limiter keeps the process alive instead of letting Node exit with
 // status 13 and no output. `ToncenterProviderOptions.clock` is there for
 // tests (`createManualClock`), not for this.

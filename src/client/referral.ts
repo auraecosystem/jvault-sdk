@@ -375,9 +375,19 @@ export async function claimReferralRewards(
  *
  * `has_pending_request = pool_info~load_int(122)` (referrer_wallet/main.fc:133)
  * reads the 1-bit flag AND the 121-bit signed `pending_change` as ONE
- * signed integer, then `throw_if` on its truthiness — so a zero flag
- * with a non-zero pending change is busy too. Testing only the flag
- * would build a claim the contract reverts.
+ * signed integer, then `throw_if` on its truthiness (:134) — so what the
+ * chain actually tests is `(flag, pending_change) != (0, 0)`, not the
+ * flag.
+ *
+ * The two DO come apart, and on an ordinary path.
+ * `op::UPGRADE_REFERRER_WALLET` walks every pool, recomputes
+ * `pending_change` against the new revenue share, and writes
+ * `has_pending_request` back UNCHANGED
+ * (referrer_wallet/main.fc:176-179). So every referrer with invitees
+ * carries a non-zero `pending_change` beside a `false` flag from the
+ * moment their share is upgraded until the next update settles it —
+ * idle by the flag, busy by the bits the contract reads. Testing only
+ * the flag would build a claim the chain reverts.
  */
 function isBusy(entry: ReferrerPoolEntry): boolean {
   return entry.hasPendingRequest || entry.pendingChange !== 0n;

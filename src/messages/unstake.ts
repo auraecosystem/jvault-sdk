@@ -44,7 +44,7 @@ export function buildUnstakeRequestBody(jettonAmount: bigint, queryId?: bigint):
  * the plain path does not:
  *
  *  - the pool keeps `unstake_commission` basis points of the forced part
- *    (stake_wallet/main.fc:244), and
+ *    (stake_wallet/main.fc:238-241), and
  *  - the message must carry the pool's `unstake_fee` in Gram ON TOP of
  *    the gas (stake_wallet/main.fc:218) — see `instantUnstakeGasNano`.
  */

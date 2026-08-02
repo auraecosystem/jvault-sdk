@@ -73,9 +73,8 @@ import { referrerForStake } from './referral.js';
  * wallet** for each reward token (staking_pool/main.fc:106), while every
  * human-facing source names a reward token by its MASTER. Passing masters
  * where wallets belong builds a message the chain happily accepts, that
- * matches nothing, that sends zero jettons, and that still burns the gas
- * — the SDK's single most valuable job is that this cannot happen, so
- * every action here takes MASTERS and derives the wallets itself
+ * matches nothing, that sends zero jettons, and that still burns the gas.
+ * So every action here takes MASTERS and derives the wallets itself
  * (`get_wallet_address(master, pool)`, cached forever because it is a
  * hash of its inputs).
  */
@@ -89,6 +88,21 @@ export interface ActionOptions {
    * It suppresses the CHECKS, not the reads: an action still reads the
    * state its message is built from (a StakeWallet's `unstake_fee`, a
    * pool's lock periods), because the message would be wrong without it.
+   *
+   * **Three things it deliberately does NOT suppress**, because each one
+   * decides what goes IN the message rather than whether the message
+   * would succeed:
+   *
+   *  - the `ValidationError` when no StakeWallet is deployed at all
+   *    (`unstakeInstantly`, `cancelUnstakeRequests`, `claimRewards`) —
+   *    all three read fields off that wallet to build the body, and
+   *    `unstakeInstantly` prices its `unstake_fee` from it;
+   *  - `cancelUnstakeRequests`' rejection of a `requestTimes` entry the
+   *    wallet does not hold — the chain skips an unmatched key silently
+   *    (stake_wallet/main.fc:272-279), so the message would spend gas
+   *    and cancel less than the caller was shown;
+   *  - argument validation (`assertPositive(amount)` and friends), which
+   *    is about the SDK's own contract, not the chain's.
    */
   skipPreconditions?: boolean;
   /** Seconds the built transaction stays signable. Default 300. */
@@ -215,7 +229,7 @@ export async function requestUnstake(
     // stake_wallet/main.fc:187 — checked before the amount, so a full
     // queue reports as a queue and not as a balance problem.
     checkUnstakeRequestSlot(wallet.requestsCount);
-    // :193-196 — `jetton_balance -= amount` then `>= 0`.
+    // :194-196 — `jetton_balance -= amount` then `>= 0`.
     checkSufficient({
       required: params.amount,
       available: wallet.staked,
@@ -752,7 +766,7 @@ export interface DeployPoolParams extends ActionOptions {
  * the creator's fee-jetton wallet to the factory, carrying the whole pool
  * configuration as its forward payload. The pool then completes its own
  * TEP-89 wallet discovery from inside that same message
- * (other/staking_pool_uninited.fc:14-20), so for any staked jetton with
+ * (other/staking_pool_uninited.fc:15-22), so for any staked jetton with
  * standard discovery it is live once this confirms — nothing else to
  * send. {@link setPoolLockWallet} exists for the case where that
  * handshake could not complete, and is a mistake to send otherwise.
@@ -1008,7 +1022,10 @@ async function loadPosition(
   }
 
   const address = resolveStakeWalletAddress(storage, owner, period.seconds);
-  /* c8 ignore next 6 -- only reachable on a whitelisted pool, of which mainnet has none */
+  // Whitelisted pools only. Every pool in JVault's directory reported an
+  // empty whitelist when checked 2026-07-31 — see `PoolStorage.whitelist`,
+  // which carries the same dated count — so there is nothing to capture.
+  /* c8 ignore next 6 -- see above */
   if (!address) {
     throw new ValidationError(
       `Pool ${storage.address} will not accept ${owner} at its ${String(period.days)}-day period ` +
@@ -1042,7 +1059,7 @@ function requireCreator(storage: PoolStorage, owner: string): void {
   if (addrKey(storage.creatorAddress) === addrKey(owner)) return;
   throw new ValidationError(
     `Only pool ${storage.address}'s creator (${storage.creatorAddress}) can send this ` +
-      `operation; ${owner} cannot. The contract rejects it with exit 50.`,
+      `operation; ${owner} cannot.`,
     { value: owner },
   );
 }

@@ -193,7 +193,7 @@ describe('getPositions — what it returns', () => {
 
     // `jetton_balance` and `total_requested_jettons` are DISJOINT: an
     // unstake request moves the amount out of the first and into the
-    // second (stake_wallet/main.fc:193-195). This capture is the case
+    // second (stake_wallet/main.fc:194-195). This capture is the case
     // that makes the difference visible — the staker queued nearly
     // everything, so `staked - requested` would be a large negative,
     // clamp to zero, and hide the whole free balance.

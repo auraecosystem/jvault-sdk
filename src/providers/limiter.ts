@@ -3,16 +3,12 @@ import { abortReason, systemClock } from './clock.js';
 import type { Clock } from './types.js';
 
 /**
- * The rate limiter is the single most load-bearing piece of the provider
- * layer.
- *
  * toncenter allows **1 request per second** without an API key. Nothing
  * above this file knows that: the chain-read layer fans out over a pool's
  * reward jettons, a page renders six pools at once, and every one of
  * those calls is a separate HTTP request. Unlimited fan-out earns an
  * immediate 429 storm, which the caller experiences as "the SDK is
- * broken" — it is the number one reason a third-party TON integration
- * looks flaky.
+ * broken".
  *
  * Two gates, in order:
  *  1. a token bucket, which caps the long-run REQUEST RATE, and

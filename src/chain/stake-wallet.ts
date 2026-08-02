@@ -134,7 +134,7 @@ export interface StakeWalletState {
    *
    * `get_storage_data` does not return `init?`, so this is inferred from
    * `max_deposit`: the pool copies its own `max_deposit` into every
-   * credit (staking_pool/main.fc:85), and a pool whose `max_deposit` is 0
+   * credit (staking_pool/main.fc:87), and a pool whose `max_deposit` is 0
    * rejects every possible deposit
    * (`throw_if(MORE_THAN_MAX_DEPOSIT, transferred - commission > max)`,
    * main.fc:74). A configured wallet therefore always has a non-zero cap.

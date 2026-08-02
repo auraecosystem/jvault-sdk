@@ -56,7 +56,7 @@ import { requestOptions } from './options.js';
  * TEP-64 fixes the default at 9 when a jetton's metadata omits
  * `decimals`. It is substituted ONLY here, for a token that declared
  * nothing at all — never over a value the token or the directory
- * published. (`providers/toncenter.ts:444` applies the same default to
+ * published. (`#fetchMetadata` in `providers/toncenter.ts` applies the same default to
  * the indexed path.)
  */
 const TEP64_DEFAULT_DECIMALS = 9;
@@ -604,9 +604,10 @@ export async function getPositions(
 /**
  * One position, or `null` when the staker has none at this lock period.
  *
- * `null` and a thrown error are never interchangeable here: `null` means
- * the StakeWallet has no code (the normal state for the overwhelming
- * majority of (pool, period, staker) triples), and anything else — a
+ * `null` means one of three ordinary states — the pool offers no such
+ * lock period, the pool's whitelist excludes this owner, or (the
+ * overwhelmingly common one) the StakeWallet has no code because they
+ * have never staked here. It is never an error signal: anything else — a
  * malformed stack, a network failure, a non-zero exit code — propagates.
  */
 export async function getPosition(
@@ -701,8 +702,8 @@ async function toPosition(
     maturing,
     // `jetton_balance` and `total_requested_jettons` are DISJOINT
     // buckets: an unstake request moves the amount out of the first and
-    // into the second (stake_wallet/main.fc:193-195), a cancel moves it
-    // back (:286-287), and a withdrawal takes from whichever bucket it
+    // into the second (stake_wallet/main.fc:194-195), a cancel moves it
+    // back (:285-286), and a withdrawal takes from whichever bucket it
     // came from (:260-261). The free balance is therefore `staked`
     // itself — subtracting `requested` from it would double-count every
     // pending request and hide the whole free balance of any staker who

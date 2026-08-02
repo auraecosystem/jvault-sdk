@@ -33,8 +33,7 @@ import type { StakeQuote } from '../math/deposit.js';
  */
 
 /**
- * Everything the stake guards read. `PoolStorage` satisfies it as-is —
- * declared structurally so this module never depends on the RPC layer.
+ * Everything the stake guards read. `PoolStorage` satisfies it as-is.
  */
 export interface StakePoolView {
   address: string;
@@ -55,7 +54,7 @@ export interface StakeCheck {
  * The whole `op::STAKE_JETTONS` guard sequence, in source order
  * (staking_pool/main.fc:45-77).
  *
- * `throw_unless(exc::OUT_OF_GAS, …)` at :47 is not modelled: it compares
+ * `throw_unless(exc::OUT_OF_GAS, …)` at :48 is not modelled: it compares
  * the attached value against a forward fee sampled at execution time, so
  * any local answer would be a guess about the fee market. The gas table
  * carries `GAS_HEADROOM` for exactly that reason.

@@ -3,25 +3,22 @@ import { ContractNotDeployedError, GetMethodError, RateLimitError } from '../cor
 /**
  * Turning an RPC's answer into the SDK's error taxonomy.
  *
- * Both adapters go through these helpers, which is what makes the
- * conformance suite meaningful: toncenter and a `@ton/ton` client see the
- * same chain conditions and must therefore raise the same classes.
+ * Both adapters go through these helpers, so toncenter and a `@ton/ton`
+ * client raise the same classes for the same chain conditions.
  */
 
 /**
  * The get method never ran because the account has no code.
  *
  * NOT a documented TVM exit code — it is what the RPC layer substitutes
- * when there is no contract to execute. Measured against mainnet on
- * 2026-07-31 and recorded verbatim in
- * `test/fixtures/pool-storage.stack.json` (`pool/not-deployed`):
- * HTTP **200** with `{"gas_used":0,"exit_code":-13,"stack":[<method id>]}`.
- * Reproduced for `get_wallet_data`, `get_storage_data` and `seqno` on
- * several never-deployed addresses, always with `gas_used: 0`.
+ * when there is no contract to execute. Measured on mainnet: toncenter v3
+ * answers HTTP **200** with
+ * `{"gas_used":0,"exit_code":-13,"stack":[<method id>]}`, for
+ * `get_wallet_data`, `get_storage_data` and `seqno` alike.
  *
- * This is the single most important mapping in the SDK: a staker with no
- * position has no StakeWallet, so the "read my position" path hits it on
- * every cold call and must read it as "empty", not as an outage.
+ * A staker with no position has no StakeWallet, so the "read my position"
+ * path hits this on every cold call and must read it as "empty", not as
+ * an outage.
  */
 export const EXIT_NO_CODE = -13;
 

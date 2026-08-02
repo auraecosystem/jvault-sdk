@@ -94,7 +94,7 @@ export interface JettonMetadataResult {
  *
  * Answers correctly for a wallet that has never been deployed — it is a
  * hash of (master, owner, wallet code), which is why the provider caches
- * it forever (`IMMUTABLE_GET_METHODS`, providers/toncenter.ts:102).
+ * it forever (`IMMUTABLE_GET_METHODS`, providers/toncenter.ts).
  */
 export async function getJettonWalletAddress(
   provider: TonProvider,

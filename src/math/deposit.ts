@@ -185,11 +185,14 @@ export function validateDepositAmount(
  * number in a "Max" button and make any percentage computed against it
  * zero. `null` cannot be mistaken for a bound; the sentinel can.
  *
- * Inverts the two credited-amount guards. Because `credited = amount -
- * floor(amount * bps / 10000)` is a step function, the inverse is found by
- * taking the closed-form estimate and walking it up while it still
- * validates — at most a couple of iterations, and it never returns an
- * amount `validateDepositAmount` would reject.
+ * Inverts the two credited-amount guards. `credited = amount -
+ * floor(amount * bps / 10000)` is a step function, so the closed-form
+ * estimate `creditedCap * 10000 / (10000 - bps)` can in principle land
+ * one step off; the two walks below correct it in whichever direction it
+ * missed. In practice neither has been observed to iterate — the closed
+ * form is exact across every commission from 0 to 9999 bps — so they are
+ * a guard, not a loop to budget for. It never returns an amount
+ * `validateDepositAmount` would reject.
  */
 export function maxAcceptableDeposit(
   pool: DepositPoolView,

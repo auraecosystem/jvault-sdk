@@ -38,12 +38,27 @@ import { buildJettonTransferBody } from './jetton.js';
  * codec and the NFT / minter content helpers.
  *
  * That port is GATED, not merely asserted: a byte-for-byte comparison
- * against the web app's builder runs on JVault's side, in the
- * repository that owns it, over every argument shape this module
- * accepts. See `deploy.test.ts` for what is checked from here.
+ * against the web app's builder runs on JVault's side, in the repository
+ * that owns it. It covers the canonical-image default and an explicit
+ * canonical `imageUrl`, both deposit sentinels, a whitelist, a
+ * 6-decimal jetton, a single-period pool with a fractional TVL cap, a
+ * non-zero `query_id`, and `set_lock_wallet`. See `deploy.test.ts` for
+ * what is checked from here.
+ *
+ * ── WHERE THE TWO DELIBERATELY DIVERGE ───────────────────────────────
+ * In exactly one place, and it is pinned by its own case in that gate.
+ * The web app takes each commission as a FLOAT FRACTION and truncates
+ * `fraction * 10000` to get basis points. `0.0029` — 0.29% — is
+ * `28.999999999999996` in IEEE 754, so it lands on 28 bp instead of 29.
+ * This module takes the integer bps and writes it, so it writes 29.
+ * The SDK is the correct one; do not "restore parity" by reintroducing
+ * the float.
+ *
+ * Every OTHER input shape is byte-identical, and any new diff is a
+ * chain-visible change.
  *
  * ── THE PAYLOAD IS READ BY A FROZEN CONTRACT ─────────────────────────
- * pool_factory/functions.fc:13-73 parses the inner payload field by
+ * pool_factory/functions.fc:13-78 parses the inner payload field by
  * field in the order written below, then packs the pool's storage from
  * it. Every offset here is therefore load-bearing, and three of its
  * guards are re-run locally:
@@ -61,7 +76,7 @@ import { buildJettonTransferBody } from './jetton.js';
  *      (pool_factory/functions.fc:53-58).
  *   2. The pool's uninited code, still running inside the deploy
  *      message, sends that master a TEP-89 `provide_wallet_address`
- *      naming itself (other/staking_pool_uninited.fc:14-20).
+ *      naming itself (other/staking_pool_uninited.fc:15-22).
  *   3. The master answers `take_wallet_address` straight to the pool.
  *      staking_pool/main.fc:195 accepts a sender that is either
  *      `lock_wallet_address` — which at that moment IS the master — or
@@ -188,9 +203,15 @@ export interface DeployPoolBodyArgs {
    */
   whitelist?: readonly string[];
   /**
-   * JVault's cut of reward deposits, in BASIS POINTS (`200` = 2%). Must be
-   * `>= factory.baseRewardsCommissionBps` or the factory reverts with exit
-   * 45; read it from {@link import('../chain/factory.js').readFactoryStorage}.
+   * JVault's cut of reward deposits, in BASIS POINTS (`200` = 2%).
+   *
+   * The factory's guard is `>= min_rewards_commission`
+   * (pool_factory/functions.fc:49, exit 45) — that is
+   * `FactoryStorage.minRewardsCommissionBps`, read it from
+   * {@link import('../chain/factory.js').readFactoryStorage}.
+   * `baseRewardsCommissionBps` is the SDK's own suggested default, never
+   * below the floor, and is what `deployPool` passes when this is
+   * omitted; it is safe but it is not the guard.
    */
   rewardsCommissionBps: number;
   /**
@@ -200,10 +221,10 @@ export interface DeployPoolBodyArgs {
    */
   creationFee: bigint;
   /**
-   * **The reason this builder exists.** An absolute `https://` URL for
-   * the pool's logo, written to the `image` key of the pool NFT's content
-   * and — unless {@link minterImageUrl} overrides it — of every st-jetton
-   * minter's content.
+   * **IMMUTABLE.** An absolute `https://` URL for the pool's logo,
+   * written to the `image` key of the pool NFT's content and — unless
+   * {@link minterImageUrl} overrides it — of every st-jetton minter's
+   * content.
    *
    * Omit it and the canonical JVault path is used:
    * `https://jvault.xyz/media/staking_v2/images/mainnet_<POOL NAME>.webp`,
@@ -461,7 +482,6 @@ export function buildDeployPoolPayload(args: DeployPoolBodyArgs): Cell {
  *
  * This is normally the ONLY transaction a deploy needs: the pool
  * completes its own TEP-89 wallet discovery from inside this message.
- * See the module header.
  *
  * A `creationFee` of zero is refused: the factory requires the
  * transferred amount to EQUAL its `creation_fee` (pool_factory/main.fc:41)
@@ -485,8 +505,9 @@ export function buildDeployPoolBody(args: DeployPoolBodyArgs): Cell {
  * **Recovery only.** Tell a pool its own jetton wallet for the staked
  * token, flipping `init?` by hand.
  *
- * A deploy does this for itself — see the module header — so this is
- * needed only when the pool is still `init? == false` after the deploy
+ * A deploy does this for itself — the pool asks the staked jetton's
+ * master for its own wallet over TEP-89 from inside the deploy message —
+ * so this is needed only when the pool is still `init? == false` after the deploy
  * has confirmed, which happens when the staked jetton's master does not
  * implement TEP-89 discovery or its reply never arrived. **Check `init?`
  * first** (`readPoolStorage(...).inited`, or `JVault#getPool(...).inited`):

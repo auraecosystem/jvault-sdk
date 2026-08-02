@@ -96,21 +96,22 @@ export function splitUnstakeRequests(params: UnstakeSplitParams): UnstakeSplit {
  * `staked - totalRequested`. The subtracting form is the intuitive answer
  * and it is wrong: the two slots are DISJOINT, not overlapping.
  * `op::UNSTAKE_REQUEST` MOVES the amount from one to the other
- * (stake_wallet/main.fc:193-195):
+ * (stake_wallet/main.fc:194-195):
  *
  *     storage::jetton_balance          -= jettons_to_unstake;
  *     storage::total_requested_jettons += jettons_to_unstake;
  *
- * and `op::CANCEL_UNSTAKE_REQUEST` moves it straight back (:286-287).
+ * and `op::CANCEL_UNSTAKE_REQUEST` moves it straight back (:285-286).
  * Subtracting therefore double-counts the queue, and for anyone who has
  * queued most of their position it clamps to zero and hides their entire
- * remaining free balance. The contract's own ceiling agrees: :216 permits
+ * remaining free balance. The contract's own ceiling agrees: :219 permits
  * `total_requested_jettons + force_unstake * jetton_balance`, i.e. the two
  * buckets ADD.
  *
- * Kept as a named function rather than inlined because the wrong formula is
- * the tempting one — it is still live in the JVault web app's own
- * per-period position panel.
+ * @internal Not exported from the package barrel and not on `lowLevel`:
+ * a one-line `max(0, x)` is not an API worth committing to. The public
+ * spelling of this quantity is {@link import('../domain/types.js').Position.available},
+ * which every read already fills in.
  */
 export function availableToUnstake(staked: bigint): bigint {
   return bmax(0n, staked);
@@ -181,8 +182,8 @@ export interface InstantUnstakeQuote {
  * `withdrawUnstaked` instead — that path sends `force_unstake = 0`, so
  * :218 asks for nothing beyond gas and this fee is never fronted.
  *
- * Callers should keep `amount <= matured + availableToUnstake(...)`. The
- * contract does permit more (its guard is
+ * Callers should keep `amount <= matured + staked` — on a `Position`,
+ * `matured + available`. The contract does permit more (its guard is
  * `amount <= total_requested + jetton_balance`, :219) by cancelling the
  * NEWEST pending requests to cover the gap (:244-256); that path is
  * deliberately not quoted here, because it silently destroys unstake
@@ -221,6 +222,10 @@ export function instantUnstakeQuote(
  * of these four that answers "how much is staked here"; `available`
  * equals the free slot alone and reads 0 for anyone who queued
  * everything.
+ *
+ * @internal Not on the package barrel or `lowLevel`. Every read already
+ * returns these four fields on a {@link Position}; this exists so
+ * `client/reads.ts` and the tests compute them one way.
  */
 export function summarizeUnstake(
   params: UnstakeSplitParams & { staked: bigint },

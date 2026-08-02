@@ -66,9 +66,13 @@ export interface StakeBodyArgs extends StakeForwardPayloadArgs {
   /** The staker — receives the excess Gram and owns the resulting position. */
   senderAddress: string;
   /**
-   * Default `'ref'`, the only form production has ever sent. `'inline'` is
-   * accepted by the pool (staking_pool/main.fc:42) but has never been used
-   * on mainnet, so changing this default is a chain-visible change.
+   * Default `'ref'`. The pool accepts either — it branches on the
+   * maybe-bit at staking_pool/main.fc:42 — and
+   * `test/fixtures/staking-v2-golden.json` pins BOTH against the JVault
+   * web app's builder (two `stakeBody` vectors each way), so neither is
+   * guesswork. What the default decides is which BOC an integrator who
+   * passes nothing gets, and changing it would silently move every one
+   * of those bytes.
    */
   forwardPayloadMode?: ForwardPayloadMode;
   queryId?: bigint;

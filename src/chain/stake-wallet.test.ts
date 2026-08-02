@@ -6,7 +6,7 @@
  * The uninited wallet is synthesized, because a StakeWallet that was
  * deployed and never credited is not something that survives on mainnet
  * long enough to capture: the deploy and the first credit are the same
- * message (staking_pool/main.fc:82-90). The synthesis is exact — it is
+ * message (staking_pool/main.fc:83-93). The synthesis is exact — it is
  * the 15-tuple `load_data` produces for the SHORT data cell the state
  * init actually carries (stake_wallet/storage.fc:42-50).
  */

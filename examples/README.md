@@ -42,7 +42,7 @@ fails `pnpm check`.
 
 None of these scripts passes one, and none needs to. The default
 `systemClock` deliberately does **not** `unref()` the timers it schedules
-(`src/providers/clock.ts:11-27`): the rate limiter spaces requests out
+(`systemClock` in `src/providers/clock.ts`): the rate limiter spaces requests out
 with those timers, and un-refing them makes a short script vanish
 mid-await — Node exits as soon as the event loop holds nothing ref'd,
 with status 13, no output and no error. Ref'd timers keep the process

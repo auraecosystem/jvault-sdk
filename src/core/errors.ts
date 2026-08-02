@@ -192,7 +192,11 @@ export abstract class PreconditionError extends JVaultError {}
 /**
  * The StakeWallet already has a pending unstake request, so it will
  * reject a second one (exc::HAS_PENDING_REQUEST = 56,
- * staking-v2/src/contracts/imports/constants.fc:16).
+ * imports/constants.fc:16).
+ *
+ * Contract citations in this file, as everywhere in the package, are
+ * paths under `src/contracts/` of the public staking-v2 repository,
+ * <https://github.com/JVault-app/staking-v2>.
  */
 export class PositionBusyError extends PreconditionError {
   readonly code = 'POSITION_BUSY';
@@ -204,28 +208,53 @@ export class PositionBusyError extends PreconditionError {
 }
 
 /**
- * Why the pool would refuse this deposit. Each value maps to one guard in
- * the TRANSFER_NOTIFICATION handler of
- * staking-v2/src/contracts/staking_pool/main.fc:35-70.
+ * Why the pool would refuse this deposit.
+ *
+ * Six of the nine members name a guard the SDK actually raises, all of
+ * them in the `op::STAKE_JETTONS` branch of the TRANSFER_NOTIFICATION
+ * handler (staking_pool/main.fc:45-77). The other three are marked
+ * NEVER RAISED below and are kept only so an exhaustive `switch` over
+ * this union stays exhaustive; do not build UI for them.
  */
 export type DepositRejectionReason =
-  /** exc::LESS_THAN_MIN_DEPOSIT = 41 */
+  /** exc::LESS_THAN_MIN_DEPOSIT = 41 — main.fc:73, against the RAW transfer. */
   | 'below-min-deposit'
-  /** exc::MORE_THAN_MAX_DEPOSIT = 42 */
+  /** exc::MORE_THAN_MAX_DEPOSIT = 42 — main.fc:74, against the CREDITED amount. */
   | 'above-max-deposit'
-  /** exc::INCORRECT_JETTON = 43 — wrong jetton for this pool */
+  /**
+   * exc::INCORRECT_JETTON = 43 — wrong jetton for this pool.
+   *
+   * **NEVER RAISED.** On the deposit path the guard is main.fc:50, which
+   * compares the transfer's sender against the pool's own
+   * `lock_wallet_address` — and every SDK-built stake derives the
+   * staker's jetton wallet from that same slot, so it cannot be wrong by
+   * construction. (The chain throws 43 elsewhere — main.fc:107, an
+   * unregistered reward token on `addRewards` — but `addRewards`
+   * pre-checks that and raises a `ValidationError`.)
+   */
   | 'wrong-jetton'
-  /** exc::TVL_LIMIT_EXCEEDED = 44 — the lock period's TVL cap is full */
+  /** exc::TVL_LIMIT_EXCEEDED = 44 — main.fc:76-77, the period's TVL cap is full. */
   | 'tvl-limit'
-  /** exc::INCORRECT_LOCK_PERIOD = 47 — not a key of the pool's lock_periods dict */
+  /** exc::INCORRECT_LOCK_PERIOD = 47 — main.fc:63-64, not a key of `lock_periods`. */
   | 'invalid-lock-period'
-  /** exc::STAKING_NOT_STARTED = 48 */
+  /**
+   * exc::STAKING_NOT_STARTED = 48.
+   *
+   * **NEVER RAISED — and no contract throws it either.** The constant is
+   * declared at imports/constants.fc:13 and referenced by zero live FunC
+   * anywhere in the frozen tree.
+   */
   | 'not-started'
-  /** exc::PREMINT_CLOSED = 52 */
+  /**
+   * exc::PREMINT_CLOSED = 52.
+   *
+   * **NEVER RAISED**, for the same reason as `not-started`: declared at
+   * imports/constants.fc:15, referenced nowhere.
+   */
   | 'premint-closed'
-  /** exc::INCORRECT_SENDER = 50 raised by the whitelist check */
+  /** exc::INCORRECT_SENDER = 50 — main.fc:51-54, the whitelist check. */
   | 'not-whitelisted'
-  /** exc::NOT_INITED = 60 — pool deployed but never initialised */
+  /** exc::NOT_INITED = 60 — main.fc:49, pool deployed but never initialised. */
   | 'pool-not-inited';
 
 /** A stake would revert. `reason` says which contract guard would fire. */

@@ -97,8 +97,8 @@ export function chainOf(source: WalletSource): string | undefined {
  * prompt.
  *
  * Read from the `SendTransaction` entry of the wallet's feature
- * advertisement — Tonkeeper says 4, MyTonWallet 255, and a few wallets in
- * the shipped list say 1. Falls back to `DEFAULT_MAX_MESSAGES` when the
+ * advertisement. Observed caps run from 1 to 255, so read it and batch —
+ * never assume one. Falls back to `DEFAULT_MAX_MESSAGES` when the
  * wallet is absent, advertises the deprecated bare string, or reports a
  * value that is not a usable count.
  */

@@ -50,7 +50,7 @@ const wallet = process.env.JVAULT_WALLET;
 const chainOnly = process.env.JVAULT_API === 'none';
 
 // No custom `Clock` is needed here, and none should be: `systemClock`
-// does NOT `unref()` its timers (src/providers/clock.ts:11-27), so the
+// does NOT `unref()` its timers (`systemClock`, src/providers/clock.ts), so the
 // rate limiter's spacing timer keeps the process alive while a script
 // waits behind it. Un-refing them is what used to make a plain script
 // like this one vanish mid-await with status 13 and no output.

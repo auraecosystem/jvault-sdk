@@ -332,8 +332,10 @@ export interface SendResult {
    * turned `waitForConfirmation` off can still find out how it landed.
    * Memoized, and safe to call after `send()` already confirmed.
    *
-   * Rejects with `TransactionAbortedError` — and only with that — when
-   * the transaction was included and aborted on-chain.
+   * Rejects with `TransactionAbortedError` when the transaction was
+   * included and aborted on-chain — that is the only OUTCOME expressed as
+   * a rejection rather than a status. It also rejects with the caller's
+   * own abort reason if `options.signal` fires.
    */
   confirm(options?: ConfirmOptions): Promise<ConfirmationResult>;
   /**

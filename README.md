@@ -21,7 +21,7 @@ const tx = await jvault.stake({                       // builds it; sends nothin
 });
 
 const result = await jvault.send(tonConnectSender(tonConnectUI), tx);
-await result.confirm();   // 'confirmed' | 'sent' | 'unknown'; an on-chain abort throws
+await result.confirm();   // → { status: 'confirmed' | 'sent' | 'unknown' }; an abort throws
 ```
 
 ---
@@ -135,13 +135,18 @@ methods — `readonly network: 'mainnet'`, `runGetMethod` and `getAccountState` 
 plus three optional fast paths (`getAccountStates` for batching,
 `getJettonMetadata`, and `findTransactionByInMessage` for confirmation polling)
 that callers must degrade without. A liteserver or private-indexer adapter is
-about sixty lines; there is [a compiling skeleton below](#a-provider-of-your-own).
+about sixty lines; there is [a skeleton below](#a-provider-of-your-own).
 
 ---
 
 ## Recipes
 
-Every snippet below type-checks against the real exports.
+Every snippet below uses the real exports with their real signatures. They are
+excerpts, not files: identifiers the SDK does not own (`apiKey`, `tonConnectUI`,
+`myWallet`, `useTonAddress`, `Spinner`) stand in for whatever your app already
+has, so a snippet is not compilable as-is. The hello-world at the top of this
+file is the exception: `src/client/jvault.test.ts` runs it verbatim against
+committed captures.
 
 ### Stake, with a referral
 
@@ -457,7 +462,9 @@ function PoolCard({ address }: { address: string }) {
 ```
 
 Every read hook returns the same `AsyncState<T>`: `{ data, error, loading,
-refresh }`. `data` is the last successful value; `error` is always a
+refresh }`. `data` is the most recent successful value — and `undefined`
+again after a failed attempt, so render `error` rather than assuming stale
+data survives; `error` is always a
 `JVaultError`; `refresh()` has a stable identity, keeps the current data on
 screen while it re-runs, and is safe in a dependency array or an event handler.
 
@@ -876,8 +883,8 @@ Types: `StakeQuote`, `DepositValidation`, `DepositRejection`, `DepositPoolView`,
 `UserRewardCheckpoint`, `RewardStreamView`, `RewardDepositView`, `AprParams`,
 `PricedJetton`.
 
-`DepositRejection` is `DepositRejectionReason` — one member per contract guard —
-widened with `'non-positive-amount'`, which is the SDK's own refusal rather than
+`DepositRejection` is `DepositRejectionReason` — one member per named exit code
+on the deposit path, three of which no guard can raise — widened with `'non-positive-amount'`, which is the SDK's own refusal rather than
 the chain's: a zero transfer would be *accepted* on a pool whose `min_deposit`
 is 0, credit nothing and burn the gas, so `stake()` refuses it and this reports
 the same verdict. It surfaces as a `ValidationError`, not a
@@ -985,8 +992,12 @@ function that stores or forwards transactions of mixed kinds keeps working.
 
 ### `lowLevel`
 
-The escape hatch, and the only place `@ton/core` types appear — a caller who
-never writes `lowLevel.` never has to install or version-match `@ton/core`.
+The escape hatch, and the only place `@ton/core` types appear in a VALUE
+position — a caller who never writes `lowLevel.` never has to install or
+version-match `@ton/core`. A handful of exported result types name a `Cell`
+in a field (`PoolStorage.stakeWalletCode`, `FactoryStorage.collectionContent`,
+`ReferrerWalletState.inviteeWalletCode`), and `StackValue` is `@ton/core`'s
+`TupleItem`; you only meet those if you reach for a raw chain read.
 Reaching in is supported and stable; it just marks the call site as one that has
 taken on the job of getting the wire format right.
 
@@ -1043,7 +1054,7 @@ JVaultError                     abstract root; isJVaultError(x) narrows to it
 ├── GetMethodError              GET_METHOD      ran and exited non-zero; exitCode, method, address
 ├── PreconditionError           abstract        "we simulated the guards and this would revert"
 │   ├── PositionBusyError       POSITION_BUSY   a pool round trip is in flight (exit 56)
-│   ├── DepositRejectedError    DEPOSIT_REJECTED  carries `reason`, one per contract guard
+│   ├── DepositRejectedError    DEPOSIT_REJECTED  carries `reason`; see the note below
 │   ├── InsufficientBalanceError  INSUFFICIENT_BALANCE  jetton shortfall; required, available
 │   ├── LimitExceededError      LIMIT_EXCEEDED  a dict would exceed a contract cap; limit, actual
 │   └── InsufficientTonError    INSUFFICIENT_TON  Gram shortfall; requiredNano, balanceNano
@@ -1078,10 +1089,12 @@ What each group means for the caller:
 - **`RateLimitError`** — check `retryAfterMs`. If you see these steadily, you are
   on toncenter's keyless 1 rps tier.
 
-`DepositRejectedError.reason` maps one-to-one onto a contract guard:
-`below-min-deposit` (41), `above-max-deposit` (42), `wrong-jetton` (43),
+`DepositRejectedError.reason` is one member per named exit code on the deposit
+path: `below-min-deposit` (41), `above-max-deposit` (42), `wrong-jetton` (43),
 `tvl-limit` (44), `invalid-lock-period` (47), `not-started` (48),
-`premint-closed` (52), `not-whitelisted` (50), `pool-not-inited` (60).
+`premint-closed` (52), `not-whitelisted` (50), `pool-not-inited` (60). Six of
+the nine name a guard that exists AND that the SDK raises; read the next
+paragraph before you branch on the other three.
 
 Six of those are what the SDK actually raises — `below-min-deposit`,
 `above-max-deposit`, `tvl-limit`, `invalid-lock-period`, `not-whitelisted`,
@@ -1129,10 +1142,10 @@ throws — as `TransactionAbortedError`, which is a rejection and not a value
 precisely so it cannot be ignored.
 
 **Wallets cap messages per transaction.** The cap is advertised per wallet in
-`wallet.device.features`; observed values in the shipped wallets list range from
-1 to 255, and TON Connect's documented maximum before that advertisement existed
-was 4 — which is what `DEFAULT_MAX_MESSAGES` falls back to when a wallet says
-nothing. `tonConnectSender` reads the live value with `maxMessagesOf` and
+`wallet.device.features`, and it varies widely between wallets — read the live
+value, never assume one. TON Connect's documented maximum from before that
+advertisement existed was 4, which is what `DEFAULT_MAX_MESSAGES` falls back to
+when a wallet says nothing. `tonConnectSender` reads the live value with `maxMessagesOf` and
 batches, which means a large claim can require several prompts. A
 multi-prompt send is **not atomic**: the user can approve two and dismiss the
 third. Re-sending the whole transaction would then repeat the first two on-chain

@@ -58,9 +58,14 @@ export interface JVaultOptions {
 /** Common options for every read. */
 export interface ReadOptions extends RequestOptions {
   /**
-   * Bypass the SDK's own caches for this call: the jetton metadata memo,
-   * and the directory's freshness window (which becomes a conditional
-   * request, so a `304` still costs nothing).
+   * Bypass the client's own caches for this call: its jetton metadata
+   * memo, and the directory's freshness window (which becomes a
+   * conditional request, so a `304` still costs nothing).
+   *
+   * It does NOT reach into the PROVIDER's caches. `ToncenterProvider`
+   * keeps its own 6-hour memo of indexed jetton metadata and will still
+   * answer from it; construct the provider with a shorter
+   * `jettonMetadataTtlMs` if that matters to you.
    *
    * It does NOT bypass the provider's cache of pure address derivations
    * (`get_wallet_address`) — those are hashes of their inputs and cannot

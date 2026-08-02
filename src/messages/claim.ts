@@ -15,7 +15,7 @@ import { nextQueryId } from '../core/query-id.js';
  *
  * The StakeWallet does not read the dict at all — it splices the remaining
  * body straight into the message it forwards to the pool
- * (`store_slice(in_msg_body)`, stake_wallet/main.fc:173), and the POOL
+ * (`store_slice(in_msg_body)`, stake_wallet/main.fc:174), and the POOL
  * looks each key up in its `storage::reward_jettons`.
  *
  * ── The trap ──────────────────────────────────────────────────────

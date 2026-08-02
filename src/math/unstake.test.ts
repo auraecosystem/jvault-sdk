@@ -141,10 +141,10 @@ describe('availableToUnstake', () => {
   });
 
   it('does not shrink as the queue grows — the buckets are disjoint', () => {
-    // stake_wallet/main.fc:193-195 moves the amount OUT of jetton_balance,
+    // stake_wallet/main.fc:194-195 moves the amount OUT of jetton_balance,
     // so a growing queue never encumbers what is left behind. Subtracting
     // would report 0 free here and hide 1000 base units the user can still
-    // force-unstake (the ceiling at :216 is total_requested + jetton_balance).
+    // force-unstake (the ceiling at :219 is total_requested + jetton_balance).
     const staked = 1000n;
     for (const totalRequested of [0n, 1500n, 10n ** 18n]) {
       const summary = summarizeUnstake({

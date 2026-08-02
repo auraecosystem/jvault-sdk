@@ -20,7 +20,7 @@
  *
  * Every figure is the *attached value*, not TVM gas units. The contract
  * recomputes its own requirement from the current forward fee — e.g.
- * `stake_required_gas(fwd_fee)`, staking_pool/main.fc:47 — and throws
+ * `stake_required_gas(fwd_fee)`, staking_pool/main.fc:48 — and throws
  * `EXIT_CODES.OUT_OF_GAS` when the attached value falls short. The
  * headroom exists so a forward-fee bump does not start reverting sends.
  */
@@ -118,10 +118,14 @@ export function claimCommissionsGasNano(): bigint {
  * requirement grows with the number of lock periods — it deploys one
  * st-jetton minter per period at `tons::DEPLOY_MINTER` = 0.01 Gram each
  * and re-checks `gas_required <= msg_value` at the end
- * (pool_factory/main.fc:64-65). Production has never deployed enough
- * periods to reach that ceiling; a caller creating an unusually
- * many-period pool should raise `JVaultOptions.gasHeadroomNano`, which
- * adds to the outer value without touching the signed payload.
+ * (pool_factory/main.fc:64-65). The forwarded budget is therefore a
+ * ceiling on how many periods one deploy can afford, and this package
+ * does not compute where that ceiling falls — the factory's figure
+ * includes a `get_compute_fee` term sampled at execution time
+ * (main.fc:64), which is not knowable locally. A caller creating an
+ * unusually many-period pool should raise
+ * `JVaultOptions.gasHeadroomNano`, which adds to the outer value without
+ * touching the signed payload.
  */
 export function deployPoolGasNano(): bigint {
   return GAS_DEPLOY_POOL_V2 + GAS_SEND_JETTON + GAS_HEADROOM;

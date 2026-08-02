@@ -192,9 +192,13 @@ export function attachPartialSend<E>(error: E, partial: PartialSend): E {
 }
 
 /**
- * Read back what a failed multi-prompt send had already completed.
- * `undefined` for any error that is not one, including a single-prompt
- * failure — there is nothing to preserve when nothing was sent.
+ * Read back what a failed send had already completed.
+ *
+ * `undefined` for any error that did not come out of `tonConnectSender`.
+ * Otherwise a {@link PartialSend} — including on a SINGLE-prompt failure,
+ * where `parts` is empty and `remaining` is the whole message list. Both
+ * cases are answered the same way, and correctly: re-send
+ * `partial.remaining` and nothing else.
  */
 export function partialSendOf(error: unknown): PartialSend | undefined {
   if (typeof error !== 'object' || error === null) return undefined;

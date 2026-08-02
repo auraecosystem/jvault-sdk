@@ -491,7 +491,11 @@ export interface ReferralApi {
   resolve(params?: ResolveReferralParams): Promise<ReferralResolution>;
   /** A referrer's on-chain account and unclaimed balances. One round trip. */
   getAccount(owner: string, options?: ReadOptions): Promise<ReferrerAccount>;
-  /** Claim referral revenue share across pools. One round trip to build. */
+  /**
+   * Claim referral revenue share across pools. One round trip to build —
+   * plus one `get_wallet_data` per reward wallet held, and only when the
+   * `jettons` filter is used.
+   */
   claimRewards(
     params: ClaimReferralRewardsParams,
   ): Promise<PreparedTransaction<TxSummaryOf<'claim-referral'>>>;

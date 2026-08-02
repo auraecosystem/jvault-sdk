@@ -6,6 +6,11 @@
  * staking-v2 repository, <https://github.com/JVault-app/staking-v2>:
  *   src/contracts/
  *
+ * A citation that begins `src/` is relative to that REPOSITORY root
+ * instead, and names something outside the contracts themselves (the
+ * TypeScript wrappers). There is exactly one, on
+ * {@link MAINNET_POOL_FACTORY}.
+ *
  * Nothing outside this file may contain a bare numeric literal with
  * on-chain meaning. If you need a new number, add it here with its
  * `file:line`, or it is a guess.

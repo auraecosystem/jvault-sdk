@@ -93,7 +93,7 @@ describe('readPoolStorage — multi-stream pool (ARNI_STONFI)', () => {
       'EQAHinuNBJwbJ-tOI6eMpwV75omh_K-LgpuANRT0ubLTAqBf',
     );
     // Ascending by the 267-bit key, which is the order the contract's own
-    // `dict_get_min?`/`dict_get_next?` walk uses (functions.fc:55, :86).
+    // `dict_get_min?`/`dict_get_next?` walk uses (functions.fc:55, :85).
     const keys = pool.rewardStreams.map((stream) => addrKey(stream.poolJettonWallet));
     expect(keys).toEqual([...keys].sort());
     const first = pool.rewardStreams[0];
