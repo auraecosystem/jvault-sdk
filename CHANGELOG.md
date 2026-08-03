@@ -17,6 +17,30 @@ fixture JVault generates with them. The pool-creation one cannot: it has to
 BUILD both payloads, so it runs on JVault's side, against the package published
 from here. A release that changes `buildDeployPoolBody` has to clear it there.
 
+## 0.1.3 — 2026-08-03
+
+**Breaking:** `indexedAt` is gone from `PoolSummary` and `PoolListing`. The
+backend removed the wire field it decoded (`indexed_at` — unix seconds the
+indexer first saw a pool, never the on-chain deploy time despite looking like
+one) as deprecated; the live API has already stopped sending it. If you were
+reading `pool.indexedAt`, there is no replacement — the fact it named is
+gone, not renamed.
+
+`PoolIndicative` gained two fields, published alongside `tvlTon`/`tvlUsd`:
+`tvlTonCapped` and `tvlUsdCapped`. They carry `tvlTon` capped at the pool's
+scraped DEX liquidity — JVault's own anti-inflation measure for its pool
+listing, not a property of the pool itself — with `tvlUsdCapped` derived from
+`tvlTonCapped` exactly the way `tvlUsd` derives from `tvlTon` (`null` iff
+`tonPriceUsd` is). A small, name-based set of pools is exempt from the cap and
+always has `tvlTonCapped === tvlTon`: any pool named `STORM`, or whose name
+contains `-SLP`. Both fields are always present whenever `indicative` itself
+is non-null — a server that omits either is rejected by the decoder like any
+other missing wire field.
+
+`PoolSort` accepts two new values, `tvl_capped` and `-tvl_capped`, ordering by
+the capped valuation — parallel to the existing `tvl`/`-tvl`, which order by
+the uncapped one.
+
 ## 0.1.2 — 2026-08-02
 
 Documentation and comments, plus one error-message string. No export, no

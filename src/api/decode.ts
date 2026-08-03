@@ -244,6 +244,8 @@ function poolIndicative(value: unknown, path: string): PoolIndicative | null {
     tonPriceUsd: optFloat(raw.ton_price_usd, `${path}.ton_price_usd`),
     tvlTon: float(raw.tvl_ton, `${path}.tvl_ton`),
     tvlUsd: optFloat(raw.tvl_usd, `${path}.tvl_usd`),
+    tvlTonCapped: float(raw.tvl_ton_capped, `${path}.tvl_ton_capped`),
+    tvlUsdCapped: optFloat(raw.tvl_usd_capped, `${path}.tvl_usd_capped`),
     dailyDistributionTon: float(raw.daily_distribution_ton, `${path}.daily_distribution_ton`),
     baseAprBps: optInt(raw.base_apr_bp, `${path}.base_apr_bp`),
     aprBpsByLockPeriodSeconds: aprByPeriod(
@@ -263,7 +265,6 @@ function pool(value: unknown, path: string): PoolSummary {
     url: str(raw.url, `${path}.url`),
     image: optStr(raw.image_url, `${path}.image_url`),
     creatorAddress: address(raw.creator_address, `${path}.creator_address`),
-    indexedAt: optInt(raw.indexed_at, `${path}.indexed_at`),
     contractVersion: int(raw.contract_version, `${path}.contract_version`),
     isInited: bool(raw.is_inited, `${path}.is_inited`),
     isListed: bool(raw.is_listed, `${path}.is_listed`),

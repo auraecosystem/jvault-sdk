@@ -43,6 +43,8 @@ export interface JVaultApiOptions {
 export type PoolSort =
   | '-tvl'
   | 'tvl'
+  | '-tvl_capped'
+  | 'tvl_capped'
   | 'name'
   | '-name'
   | 'created_at'

@@ -131,7 +131,6 @@ const DIRECTORY: FetchLike = (url: string) => {
             url: 'https://jvault.xyz/staking/v2/pools/arni_stonfi',
             image_url: null,
             creator_address: 'EQCBc0qq4qd3BnAS90AZOheQ_sHItHsC7nrJfODZq5w1dzzA',
-            indexed_at: 1_770_000_000,
             contract_version: 15,
             is_inited: true,
             is_listed: true,

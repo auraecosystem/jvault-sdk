@@ -77,7 +77,6 @@ describe('decodePoolsPage', () => {
     expect(pool.isListed).toBe(true);
     expect(pool.isFeatured).toBe(true);
     expect(pool.hasWhitelist).toBe(false);
-    expect(pool.indexedAt).toBe(1750000000);
     expect(pool.chainStateAsOf).toBe(1900000000);
     expect(pool.contractVersion).toBe(2);
     expect(pool.rewardsCommissionBps).toBe(500);
@@ -153,6 +152,8 @@ describe('decodePoolsPage', () => {
       stakedJettonPriceTon: 0.0123,
       tonPriceUsd: 3.14,
       tvlTon: 151.85,
+      tvlTonCapped: 120.0,
+      tvlUsdCapped: 376.8,
       baseAprBps: 2750,
     });
     expect(pool!.indicative?.aprBpsByLockPeriodSeconds?.get(2592000)).toBe(2750);
@@ -192,7 +193,6 @@ describe('decodePoolsPage', () => {
       image: null,
     });
     expect(silent.image).toBeNull();
-    expect(silent.indexedAt).toBeNull();
     expect(silent.chainStateAsOf).toBeNull();
   });
 

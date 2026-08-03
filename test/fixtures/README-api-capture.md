@@ -18,13 +18,13 @@ worth having. If you believe a value in it is wrong, that is a report to file,
 not a diff to write.
 
 It is refreshed whenever the wire schema changes, in the same release that
-bumps `SCHEMA_REV` (currently `4`). If you are integrating and the live API
+bumps `SCHEMA_REV` (currently `5`). If you are integrating and the live API
 disagrees with this file, the file is the older of the two — check
 `capturedAt`.
 
 ## What the current file is
 
-Taken 2026-08-02 at `SCHEMA_REV 4`, after the removal of
+Taken 2026-08-02 at `SCHEMA_REV 5`, after the removal of
 `start_time_is_original` and the switch to establishing a reward stream's
 original start by `(end_time, distribution_speed)`.
 

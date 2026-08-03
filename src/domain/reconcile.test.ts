@@ -108,7 +108,6 @@ describe('mergePool with the directory available', () => {
       isListed: true,
       isFeatured: true,
       factoryAddress: 'EQAYS3AO2NaFr5-wl1CU8QMiCxrP0OEXYn82iqnuST9FKo9I',
-      indexedAt: 1750000000,
       chainStateAsOf: 1900000000,
     });
     expect(merged.indicative?.baseAprBps).toBe(2750);

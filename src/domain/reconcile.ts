@@ -93,7 +93,6 @@ function toListing(api: PoolSummary): PoolListing {
     isListed: api.isListed,
     isFeatured: api.isFeatured,
     factoryAddress: api.factoryAddress,
-    indexedAt: api.indexedAt,
     chainStateAsOf: api.chainStateAsOf,
   };
 }

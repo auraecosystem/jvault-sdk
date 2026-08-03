@@ -409,6 +409,24 @@ export interface PoolIndicative {
   tonPriceUsd: number | null;
   tvlTon: number;
   tvlUsd: number | null;
+  /**
+   * {@link tvlTon}, capped at scraped DEX liquidity for the staked jetton.
+   * This is JVault's own anti-inflation display measure for its pool
+   * listing — not a property of the pool itself, and not derivable from
+   * chain state — so it exists only here, alongside the uncapped figure.
+   *
+   * Always present whenever `indicative` itself is non-null. A small,
+   * name-based set of pools is exempt from the cap and always has this
+   * equal to {@link tvlTon} exactly: any pool named `STORM`, or whose name
+   * contains `-SLP`.
+   */
+  tvlTonCapped: number;
+  /**
+   * {@link tvlTonCapped} converted at {@link tonPriceUsd}. `null` exactly
+   * when {@link tonPriceUsd} is — same rule as {@link tvlUsd} deriving from
+   * {@link tvlTon}.
+   */
+  tvlUsdCapped: number | null;
   /** Gram per day across all active reward streams. */
   dailyDistributionTon: number;
   /**
@@ -451,11 +469,6 @@ export interface PoolSummary {
   /** Pool logo. `null` when none was uploaded. */
   image: string | null;
   creatorAddress: string;
-  /**
-   * Unix seconds the indexer FIRST SAW this pool — not the on-chain
-   * deploy time, which is why it is not called `createdAt`.
-   */
-  indexedAt: number | null;
   contractVersion: number;
   /** `false` -> the pool never got its `TAKE_WALLET_ADDRESS` callback and every stake reverts. */
   isInited: boolean;
@@ -627,8 +640,6 @@ export interface PoolListing {
   isListed: boolean;
   isFeatured: boolean;
   factoryAddress: string;
-  /** Unix seconds the indexer first saw the pool. Not the deploy time. */
-  indexedAt: number | null;
   /** Unix seconds of the indexer's snapshot the metadata came from. */
   chainStateAsOf: number | null;
 }
